@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1XPs — Expected Points & the 2026 Bad Luck Index</title>
+<meta name="description" content="F1XPs turns betting markets into expected points and measures, race by race, exactly how much each driver's season was shaped by bad luck. Data-driven Formula 1 analysis for 2026.">
+<link rel="canonical" href="https://www.f1xps.com/">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="180x180" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="theme-color" content="#0a0d12">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.f1xps.com/">
+<meta property="og:title" content="F1XPs — Expected Points & the 2026 Bad Luck Index">
+<meta property="og:description" content="xG for Formula 1. We turn betting markets into expected points and measure exactly how much bad luck cost every driver in 2026.">
+<meta property="og:image" content="https://www.f1xps.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="F1XPs — the 2026 Bad Luck Index: net luck by driver, Russell unluckiest at minus 79.">
+<meta property="og:site_name" content="F1XPs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="F1XPs — Expected Points & the 2026 Bad Luck Index">
+<meta name="twitter:description" content="xG for Formula 1. The data proves who got robbed in 2026.">
+<meta name="twitter:image" content="https://www.f1xps.com/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d12; --bg2:#10151d; --card:#141b24; --card2:#1a222d;
+    --line:#232c38; --line2:#2e3a48;
+    --ink:#eef2f7; --mut:#93a0b0; --mut2:#64717f;
+    --red:#e10600; --bad:#ff5a3c; --good:#17c3a2;
+    --blue:#3f8cff; --amber:#f5a524; --purple:#9b7dff; --crimson:#ff4d6d;
+    --radius:14px; --maxw:1080px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:"Red Hat Display",system-ui,sans-serif;
+       line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  .mut{color:var(--mut)}
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(10,13,18,.82);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-weight:900;font-size:22px;letter-spacing:-.5px}
+  .logo b{color:var(--red)}
+  .logo i{font-style:italic;position:relative}
+  .navlinks{display:flex;gap:22px;align-items:center}
+  .navlinks a{font-size:14px;font-weight:600;color:var(--mut);transition:color .15s}
+  .navlinks a:hover{color:var(--ink)}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+         color:var(--good);border:1px solid var(--line2);padding:4px 10px;border-radius:30px}
+  @media(max-width:640px){.navlinks a:not(.badge){display:none} .hb{display:none} .receipts{max-height:none} .panel{position:static}}
+  /* hero */
+  .hero{padding:72px 0 40px;position:relative}
+  .hero:before{content:"";position:absolute;inset:0;background:
+     radial-gradient(900px 400px at 80% -10%,rgba(225,6,0,.14),transparent 60%);pointer-events:none}
+  .kicker{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red)}
+  h1{font-size:clamp(34px,6vw,60px);font-weight:900;line-height:1.02;letter-spacing:-1.5px;margin:14px 0 18px}
+  .hero p.lead{font-size:clamp(16px,2.2vw,20px);color:var(--mut);max-width:620px}
+  .hero p.lead b{color:var(--ink);font-weight:600}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+        padding:16px 22px;min-width:120px}
+  .stat .n{font-size:30px;font-weight:800;letter-spacing:-1px}
+  .stat .l{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--mut2);margin-top:2px}
+  /* section */
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  .sec-kicker{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mut2)}
+  h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-1px;margin:8px 0 10px}
+  .sec-sub{color:var(--mut);max-width:640px;margin-bottom:28px}
+  .sec-sub b{color:var(--ink);font-weight:600}
+  /* luck chart */
+  .luckgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:start}
+  @media(max-width:860px){.luckgrid{grid-template-columns:1fr}}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 10px}
+  .legend{display:flex;gap:18px;font-size:12px;color:var(--mut);margin-bottom:12px;padding-left:4px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .row{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:8px;padding:3px 0;cursor:pointer;
+       border-radius:8px}
+  .row:hover{background:var(--card2)}
+  .row.active{background:var(--card2)}
+  .rname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+         display:flex;align-items:center;gap:7px}
+  .tdot{width:4px;height:15px;border-radius:2px;flex:none}
+  .barbox{position:relative;height:20px}
+  .zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
+  .bar{position:absolute;top:3px;height:14px;border-radius:3px}
+  .bval{position:absolute;top:1px;font-size:11px;font-weight:700;line-height:18px}
+  /* detail panel */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:sticky;top:76px}
+  .panel h3{font-size:20px;font-weight:800;letter-spacing:-.4px}
+  .panel .pteam{font-size:13px;color:var(--mut);margin-bottom:14px}
+  .netbig{font-size:40px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+  .netbig small{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0}
+  .fbreak{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+  .fbreak .fchip:last-child:nth-child(odd){grid-column:1 / -1}
+  .fchip{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .fchip .fl{font-size:11px;color:var(--mut2);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .fchip .fv{font-size:17px;font-weight:800}
+  .receipts{margin-top:8px;max-height:300px;overflow:auto}
+  .rcp{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+  .fbadge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 7px;
+          border-radius:20px;white-space:nowrap;flex:none;margin-top:2px}
+  .rcp .rt{font-size:13px}
+  .rcp .rr{font-weight:600}
+  .rcp .rd{color:var(--mut);font-size:12px}
+  .rcp .rs{margin-left:auto;font-weight:800;font-size:14px;flex:none;padding-left:8px}
+  /* abu dhabi table */
+  .adtable{width:100%;border-collapse:collapse;font-size:13px}
+  .adtable th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut2);
+              font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line2)}
+  .adtable td{padding:9px 10px;border-bottom:1px solid var(--line)}
+  .adtable tr:hover td{background:var(--card2)}
+  .adtable .num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:700}
+  .callouts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+  @media(max-width:640px){.callouts{grid-template-columns:1fr}}
+  .callout{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+           border-left:3px solid var(--line2)}
+  .callout.good{border-left-color:var(--good)}
+  .callout.bad{border-left-color:var(--bad)}
+  .callout .ct{font-size:13px;color:var(--mut);font-weight:600}
+  .callout .cn{font-size:21px;font-weight:800;margin:4px 0;letter-spacing:-.4px}
+  .callout .cd{font-size:13px;color:var(--mut)}
+  .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px;overflow-x:auto}
+  /* methodology */
+  .method{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .mcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .mcard h4{font-size:16px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .mcard p{font-size:13.5px;color:var(--mut)}
+  .mnum{width:26px;height:26px;border-radius:8px;background:var(--bg2);border:1px solid var(--line2);
+        display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--red);flex:none}
+  .sources{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .src{font-size:12px;font-weight:600;color:var(--mut);background:var(--card);border:1px solid var(--line);
+       padding:7px 13px;border-radius:30px}
+  /* grid curve */
+  .gcwrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 10px;margin-bottom:22px}
+  .gclabel{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--mut2);font-weight:700;margin-bottom:12px}
+  .gridcurve{display:flex;align-items:flex-end;gap:4px;height:90px}
+  .gcbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+  .gcfill{width:100%;max-width:26px;background:linear-gradient(180deg,var(--red),#7a1a16);border-radius:3px 3px 0 0;
+          position:relative;min-height:2px}
+  .gcfill span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--mut)}
+  .gcbar .gclab{font-size:10px;color:var(--mut2);font-weight:600}
+  @media(max-width:560px){.gcfill span{display:none}}
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--mut2);font-size:13px}
+  footer b{color:var(--mut)}
+  .disc{max-width:620px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a href="#top" class="logo">f<i><b>1</b></i>XPs</a>
+  <div class="navlinks">
+    <a href="#luck">Bad Luck Index</a>
+    <a href="#market">Market Model</a>
+    <a href="#season">Season xPts</a>
+    <a href="#method">Method</a>
+    <span class="badge">2026 Season</span>
+  </div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="kicker">Formula 1 · Expected Points Model</div>
+  <h1>How much of a season<br class="hb">is skill — and how much<br class="hb">is luck?</h1>
+  <p class="lead">F1XPs is <b>xG for Formula 1</b>. We turn the betting market into the points each driver was <b>expected</b> to score, then measure — race by race, from the data — exactly how much <b>bad luck</b> changed the result.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">23</div><div class="l">Races analysed</div></div>
+    <div class="stat"><div class="n">98</div><div class="l">Retirements classified</div></div>
+    <div class="stat"><div class="n">−79</div><div class="l">Russell's luck deficit</div></div>
+    <div class="stat"><div class="n">5</div><div class="l">Luck factors tracked</div></div>
+  </div>
+</div></header>
+
+<section id="luck"><div class="wrap">
+  <div class="sec-kicker">The headline feature</div>
+  <h2>The 2026 Bad Luck Index</h2>
+  <p class="sec-sub">Every retirement, collision, slow pit stop and safety car — classified and weighted by <b>the points actually at stake</b>. Self-inflicted mistakes are excluded, so this is misfortune only. <b>Tap any driver</b> for the receipts.</p>
+  <div class="luckgrid">
+    <div class="chart">
+      <div class="legend">
+        <span><i class="sw" style="background:var(--bad)"></i>Net unlucky</span>
+        <span><i class="sw" style="background:var(--good)"></i>Net lucky</span>
+        <span class="mut">points gained / lost vs a neutral season</span>
+      </div>
+      <div id="luckchart"></div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </div>
+</div></section>
+
+<section id="market"><div class="wrap">
+  <div class="sec-kicker">The baseline · Round 23</div>
+  <h2>Market vs Reality: Abu Dhabi</h2>
+  <p class="sec-sub">Before the race, the betting market is the crowd's best guess at everyone's finish. We strip the bookmaker margin (<b id="ovr"></b> overround), convert the odds into <b>expected points</b>, and compare to what actually happened. The gap is who beat the market.</p>
+  <div class="callouts">
+    <div class="callout good">
+      <div class="ct">Biggest market-beater</div>
+      <div class="cn">Oscar Piastri · +9.6</div>
+      <div class="cd">Priced a 500-to-1 outsider tier, finished P2 for 18 points.</div>
+    </div>
+    <div class="callout bad">
+      <div class="ct">Biggest disappointment</div>
+      <div class="cn">Isack Hadjar · −4.4</div>
+      <div class="cd">Took pole, then slid to P8 — the market never saw the grid.</div>
+    </div>
+  </div>
+  <div class="tablewrap"><table class="adtable" id="adtable"></table></div>
+</div></section>
+
+<section id="season"><div class="wrap">
+  <div class="sec-kicker">The full season · all 23 rounds</div>
+  <h2>Season Expected Points</h2>
+  <p class="sec-sub">No archive of pre-race odds exists for a whole season, so we anchor expectation on the market's single biggest input: <b>where each driver started</b>. The curve below — calibrated on 2026's own races — is the points a grid slot typically yields. Every driver's season is then measured against it. <span style="color:var(--good)">It tracks the real Abu Dhabi betting market at <b id="corr"></b> correlation.</span></p>
+  <div class="gcwrap">
+    <div class="gclabel">Expected points by grid slot</div>
+    <div class="gridcurve" id="gridcurve"></div>
+  </div>
+  <div class="callouts">
+    <div class="callout good">
+      <div class="ct">Beat the grid by most</div>
+      <div class="cn">Kimi Antonelli · +119</div>
+      <div class="cd">411 points from grids worth ~292 — a title-calibre overachievement.</div>
+    </div>
+    <div class="callout bad">
+      <div class="ct">The luck connection</div>
+      <div class="cn">George Russell · −23</div>
+      <div class="cd">Below his grid — yet bad luck alone cost 79. On pure pace, he beat it.</div>
+    </div>
+  </div>
+  <div class="tablewrap"><table class="adtable" id="seasontable"></table></div>
+  <p class="sec-sub" style="margin-top:16px;font-size:13px">Δ is everything the grid didn't predict: racecraft, race-day car pace, and luck. The Bad Luck Index isolates the luck slice — which is why a driver can be negative here but still fast underneath.</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <div class="sec-kicker">How it works</div>
+  <h2>The model, honestly</h2>
+  <p class="sec-sub">Nothing here is hand-waved. The luck score is built from five factors — four measured straight from data, one (team strategy) carefully curated from public reports — each tied to a concrete, checkable event. We're open about which parts are hard measurement and which are judgement.</p>
+  <div class="method">
+    <div class="mcard"><h4><span class="mnum">1</span>Car failures</h4><p>Blameless mechanical DNFs, weighted by the points value of the position the driver was actually running when the car let go. <b>Measured.</b></p></div>
+    <div class="mcard"><h4><span class="mnum">2</span>Pit delays</h4><p>Only abnormally slow green-flag stops, counted by the positions that genuinely and permanently dropped. <b>Measured.</b></p></div>
+    <div class="mcard"><h4><span class="mnum">3</span>Collisions</h4><p>Being taken out through no fault of your own — fault assigned from the stewards' own penalties. <b>Measured.</b></p></div>
+    <div class="mcard"><h4><span class="mnum">4</span>Safety-car timing</h4><p>Position swing across each neutralisation, detected from field-wide lap-time spikes. Under a safety car there's no overtaking, so the shuffle is pure pit luck. <b>Measured.</b></p></div>
+    <div class="mcard"><h4><span class="mnum">5</span>Team strategy</h4><p>Clear, publicly-reported strategic blunders only — wrong tyre calls, botched undercuts — never pit-crew fumbles (factor 2) or safety-car luck (factor 4). <b>Curated &amp; sourced.</b></p></div>
+  </div>
+  <p class="sec-sub" style="margin-top:26px">Built on public data only — authoritative results and lap timing from the Ergast-successor API, pre-race prices from published betting markets, and incident causes cross-checked against race reports. Strategy calls (factor 5) are curated conservatively from reputable race analysis — only clear, acknowledged errors count, so the number stays honest.</p>
+  <div class="sources">
+    <span class="src">Jolpica-F1 (results & timing)</span>
+    <span class="src">Betting markets (expected points)</span>
+    <span class="src">Race reports (incident causes)</span>
+    <span class="src">Lap-by-lap positions (safety cars)</span>
+  </div>
+</div></section>
+
+<footer><div class="wrap disc">
+  <b>F1XPs is a fan project.</b> Not affiliated with Formula 1, the FIA, or any team or constructor. All figures are derived from public data and an independent model; expected-points and luck figures are estimates, not official statistics. 2026 season · built from 23 rounds of data.
+</div></footer>
+
+<script>
+const DATA = {
+ "luck": [
+  {
+   "name": "George Russell",
+   "team": "Mercedes",
+   "pts": 260.0,
+   "f1": -40.0,
+   "f2": -24.0,
+   "f3": -15.0,
+   "f4": 0.0,
+   "f5": 0.0,
+   "bad": -79.0,
+   "good": 0,
+   "net": -79.0,
+   "items": [
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "car",
+     "swing": -25,
+     "detail": "running P1 when it failed (lap 29)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 10,
+     "race": "Belgian Grand Prix",
+     "f": "collision",
+     "swing": -15.0,
+     "detail": "taken out running P3 (lap 0), fault=no",
+     "conf": "measured"
+    },
+    {
+     "rnd": 16,
+     "race": "Bahrain Grand Prix in Malaysia",
+     "f": "car",
+     "swing": -15,
+     "detail": "running P3 when it failed (lap 49)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "sc",
+     "swing": -10,
+     "detail": "net -7 places across SC windows (L66-70:-7)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "pit",
+     "swing": -10,
+     "detail": "slow stop +11.3s (lap 33), dropped 4 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": -7,
+     "detail": "net -4 places across SC windows (L11-13:-4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "pit",
+     "swing": -7,
+     "detail": "slow stop +7.6s (lap 34), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 18,
+     "race": "United States Grand Prix",
+     "f": "pit",
+     "swing": -6,
+     "detail": "slow stop +5.8s (lap 22), dropped 3 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 4,
+     "race": "Miami Grand Prix",
+     "f": "sc",
+     "swing": -3,
+     "detail": "net -1 places across SC windows (L6-11:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +3.9s (lap 31), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L20-25:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L23-27:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 14,
+     "race": "Spanish Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L15-15:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L49-52:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 12,
+     "race": "Dutch Grand Prix",
+     "f": "sc",
+     "swing": 5,
+     "detail": "net +2 places across SC windows (L55-56:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 8,
+     "race": "Austrian Grand Prix",
+     "f": "sc",
+     "swing": 7,
+     "detail": "net +1 places across SC windows (L25-26:+1)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Max Verstappen",
+   "team": "Red Bull",
+   "pts": 321.0,
+   "f1": -33.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": -34.0,
+   "f5": 0.0,
+   "bad": -67.0,
+   "good": 0,
+   "net": -67.0,
+   "items": [
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "car",
+     "swing": -18,
+     "detail": "running P2 when it failed (lap 0)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 4,
+     "race": "Miami Grand Prix",
+     "f": "sc",
+     "swing": -15,
+     "detail": "net -4 places across SC windows (L6-11:-4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "car",
+     "swing": -15,
+     "detail": "running P3 when it failed (lap 46)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "sc",
+     "swing": -13,
+     "detail": "net -3 places across SC windows (L12-12:-3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 13,
+     "race": "Italian Grand Prix",
+     "f": "sc",
+     "swing": -10,
+     "detail": "net -4 places across SC windows (L28-28:-4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": -4,
+     "detail": "net -2 places across SC windows (L23-27:-2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 1,
+     "race": "Australian Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L19-19:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 8,
+     "race": "Austrian Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L25-26:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L31-35:+1)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Oscar Piastri",
+   "team": "McLaren",
+   "pts": 179.0,
+   "f1": -10.0,
+   "f2": -35.0,
+   "f3": -18.0,
+   "f4": -2.0,
+   "f5": 0.0,
+   "bad": -65.0,
+   "good": 0,
+   "net": -65.0,
+   "items": [
+    {
+     "rnd": 11,
+     "race": "Hungarian Grand Prix",
+     "f": "collision",
+     "swing": -18.0,
+     "detail": "taken out running P2 (lap 55), fault=no",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": -12,
+     "detail": "net -9 places across SC windows (L31-35:-1, L37-38:-8)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "pit",
+     "swing": -10,
+     "detail": "slow stop +5.7s (lap 19), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "sc",
+     "swing": -10,
+     "detail": "net -2 places across SC windows (L12-12:-2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "car",
+     "swing": -10,
+     "detail": "running P5 when it failed (lap 0)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "pit",
+     "swing": -8,
+     "detail": "slow stop +11.8s (lap 2), dropped 5 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "pit",
+     "swing": -6,
+     "detail": "slow stop +12.2s (lap 12), dropped 4 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "pit",
+     "swing": -6,
+     "detail": "slow stop +4.1s (lap 48), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "pit",
+     "swing": -3,
+     "detail": "slow stop +11.3s (lap 59), dropped 1 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "pit",
+     "swing": -2,
+     "detail": "slow stop +11.7s (lap 51), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L66-70:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 8,
+     "race": "Austrian Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L25-26:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L23-27:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 4,
+     "race": "Miami Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L6-11:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 14,
+     "race": "Spanish Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +2 places across SC windows (L15-15:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L20-25:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 13,
+     "race": "Italian Grand Prix",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +2 places across SC windows (L28-28:+2)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Isack Hadjar",
+   "team": "Red Bull",
+   "pts": 130.0,
+   "f1": -10.0,
+   "f2": -22.0,
+   "f3": 0.0,
+   "f4": -15.0,
+   "f5": 0.0,
+   "bad": -47.0,
+   "good": 0,
+   "net": -47.0,
+   "items": [
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "sc",
+     "swing": -21,
+     "detail": "net -7 places across SC windows (L12-12:-7)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "pit",
+     "swing": -11,
+     "detail": "slow stop +12.4s (lap 11), dropped 5 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "pit",
+     "swing": -10,
+     "detail": "slow stop +4.6s (lap 32), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 1,
+     "race": "Australian Grand Prix",
+     "f": "car",
+     "swing": -10,
+     "detail": "running P5 when it failed (lap 10)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": -4,
+     "detail": "net -2 places across SC windows (L7-8:-1, L45-47:-2, L60-62:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "sc",
+     "swing": -3,
+     "detail": "net -1 places across SC windows (L66-70:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +11.4s (lap 26), dropped 5 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L31-32:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 7,
+     "race": "Barcelona Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L63-63:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 8,
+     "race": "Austrian Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L25-26:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L37-38:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +3 places across SC windows (L11-13:+3)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Charles Leclerc",
+   "team": "Ferrari",
+   "pts": 228.0,
+   "f1": -8.0,
+   "f2": -35.0,
+   "f3": 0.0,
+   "f4": 6.0,
+   "f5": -3.0,
+   "bad": -46.0,
+   "good": 6.0,
+   "net": -40.0,
+   "items": [
+    {
+     "rnd": 16,
+     "race": "Bahrain Grand Prix in Malaysia",
+     "f": "pit",
+     "swing": -13,
+     "detail": "slow stop +10.2s (lap 3), dropped 5 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "pit",
+     "swing": -13,
+     "detail": "slow stop +6.1s (lap 27), dropped 3 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "pit",
+     "swing": -9,
+     "detail": "slow stop +9.8s (lap 15), dropped 4 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 7,
+     "race": "Barcelona Grand Prix",
+     "f": "car",
+     "swing": -8,
+     "detail": "running P6 when it failed (lap 62)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": -6,
+     "detail": "net -2 places across SC windows (L45-47:-2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 4,
+     "race": "Miami Grand Prix",
+     "f": "sc",
+     "swing": -4,
+     "detail": "net -2 places across SC windows (L6-11:-2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "sc",
+     "swing": -3,
+     "detail": "net -1 places across SC windows (L31-32:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 11,
+     "race": "Hungarian Grand Prix",
+     "f": "strategy",
+     "swing": -3,
+     "detail": "undercut call turned a likely podium into P4 [Motorsport Magazine / The Race]",
+     "conf": "reported"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +4 places across SC windows (L20-25:+4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L37-38:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 16,
+     "race": "Bahrain Grand Prix in Malaysia",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L10-10:-1, L44-46:+1, L48-51:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 8,
+     "race": "Austrian Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +2 places across SC windows (L25-26:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": 5,
+     "detail": "net +2 places across SC windows (L23-27:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 14,
+     "race": "Spanish Grand Prix",
+     "f": "sc",
+     "swing": 6,
+     "detail": "net +3 places across SC windows (L15-15:+3)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Lewis Hamilton",
+   "team": "Ferrari",
+   "pts": 256.0,
+   "f1": 0.0,
+   "f2": -30.0,
+   "f3": 0.0,
+   "f4": -1.0,
+   "f5": -8.0,
+   "bad": -39.0,
+   "good": 0,
+   "net": -39.0,
+   "items": [
+    {
+     "rnd": 10,
+     "race": "Belgian Grand Prix",
+     "f": "pit",
+     "swing": -13,
+     "detail": "slow stop +9.0s (lap 20), dropped 4 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "sc",
+     "swing": -12,
+     "detail": "net -5 places across SC windows (L20-25:-5)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "pit",
+     "swing": -10,
+     "detail": "slow stop +6.1s (lap 23), dropped 3 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 8,
+     "race": "Austrian Grand Prix",
+     "f": "sc",
+     "swing": -8,
+     "detail": "net -3 places across SC windows (L25-26:-3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "pit",
+     "swing": -7,
+     "detail": "slow stop +4.0s (lap 28), dropped 1 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 12,
+     "race": "Dutch Grand Prix",
+     "f": "sc",
+     "swing": -6,
+     "detail": "net -2 places across SC windows (L55-56:-2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 17,
+     "race": "Singapore Grand Prix",
+     "f": "strategy",
+     "swing": -6,
+     "detail": "strategy/comms error, a 2\u20133 finish lost (P3-worthy \u2192 P6) [The Race / Formula1.com]",
+     "conf": "driver-confirmed"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "sc",
+     "swing": -3,
+     "detail": "net -1 places across SC windows (L49-52:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": -2,
+     "detail": "net -1 places across SC windows (L23-27:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 11,
+     "race": "Hungarian Grand Prix",
+     "f": "strategy",
+     "swing": -2,
+     "detail": "same Hungary undercut call, dropped to P5 [Motorsport Magazine / The Race]",
+     "conf": "reported"
+    },
+    {
+     "rnd": 1,
+     "race": "Australian Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L12-13:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L37-38:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L11-13:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L45-47:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 13,
+     "race": "Italian Grand Prix",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +2 places across SC windows (L28-28:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "sc",
+     "swing": 7,
+     "detail": "net +4 places across SC windows (L12-12:+4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 16,
+     "race": "Bahrain Grand Prix in Malaysia",
+     "f": "sc",
+     "swing": 9,
+     "detail": "net +4 places across SC windows (L10-10:+2, L48-51:+2)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Lando Norris",
+   "team": "McLaren",
+   "pts": 251.0,
+   "f1": -20.0,
+   "f2": -6.0,
+   "f3": -2.0,
+   "f4": -3.0,
+   "f5": -4.0,
+   "bad": -35.0,
+   "good": 0,
+   "net": -35.0,
+   "items": [
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "sc",
+     "swing": -15,
+     "detail": "net -4 places across SC windows (L12-12:-4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 14,
+     "race": "Spanish Grand Prix",
+     "f": "sc",
+     "swing": -10,
+     "detail": "net -4 places across SC windows (L15-15:-4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "car",
+     "swing": -8,
+     "detail": "running P6 when it failed (lap 0)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "car",
+     "swing": -8,
+     "detail": "running P6 when it failed (lap 43)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 10,
+     "race": "Belgian Grand Prix",
+     "f": "pit",
+     "swing": -6,
+     "detail": "slow stop +5.1s (lap 30), dropped 3 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 16,
+     "race": "Bahrain Grand Prix in Malaysia",
+     "f": "sc",
+     "swing": -4,
+     "detail": "net -2 places across SC windows (L10-10:-1, L48-51:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "car",
+     "swing": -4,
+     "detail": "running P8 when it failed (lap 38)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 4,
+     "race": "Miami Grand Prix",
+     "f": "strategy",
+     "swing": -4,
+     "detail": "hesitant call let Antonelli undercut for the win [Motorsport.com / Palmer]",
+     "conf": "reported"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "collision",
+     "swing": -2.0,
+     "detail": "taken out running P9 (lap 35), fault=no",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L7-8:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +2 places across SC windows (L23-27:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 13,
+     "race": "Italian Grand Prix",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +2 places across SC windows (L28-28:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 4,
+     "race": "Miami Grand Prix",
+     "f": "sc",
+     "swing": 6,
+     "detail": "net +2 places across SC windows (L6-11:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "sc",
+     "swing": 10,
+     "detail": "net +4 places across SC windows (L20-25:+4)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Andrea Kimi Antonelli",
+   "team": "Mercedes",
+   "pts": 411.0,
+   "f1": -18.0,
+   "f2": -4.0,
+   "f3": 0.0,
+   "f4": -12.0,
+   "f5": 0.0,
+   "bad": -34.0,
+   "good": 0,
+   "net": -34.0,
+   "items": [
+    {
+     "rnd": 7,
+     "race": "Barcelona Grand Prix",
+     "f": "car",
+     "swing": -18,
+     "detail": "running P2 when it failed (lap 61)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 8,
+     "race": "Austrian Grand Prix",
+     "f": "sc",
+     "swing": -10,
+     "detail": "net -3 places across SC windows (L25-26:-3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 1,
+     "race": "Australian Grand Prix",
+     "f": "sc",
+     "swing": -7,
+     "detail": "net -1 places across SC windows (L12-13:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "pit",
+     "swing": -3,
+     "detail": "slow stop +4.5s (lap 19), dropped 1 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +12.5s (lap 41), dropped 5 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L37-38:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +1 places across SC windows (L45-47:+1)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Pierre Gasly",
+   "team": "Alpine F1 Team",
+   "pts": 52.0,
+   "f1": 0.0,
+   "f2": -16.0,
+   "f3": -6.0,
+   "f4": -6.0,
+   "f5": 0.0,
+   "bad": -28.0,
+   "good": 0,
+   "net": -28.0,
+   "items": [
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": -17,
+     "detail": "net -5 places across SC windows (L11-13:-5)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": -6,
+     "detail": "net -3 places across SC windows (L23-27:-3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 23,
+     "race": "Abu Dhabi Grand Prix",
+     "f": "pit",
+     "swing": -6,
+     "detail": "slow stop +6.6s (lap 16), dropped 3 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "collision",
+     "swing": -6.0,
+     "detail": "taken out running P7 (lap 35), fault=no",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "pit",
+     "swing": -4,
+     "detail": "slow stop +5.4s (lap 45), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "pit",
+     "swing": -3,
+     "detail": "slow stop +4.9s (lap 23), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 18,
+     "race": "United States Grand Prix",
+     "f": "pit",
+     "swing": -3,
+     "detail": "slow stop +3.0s (lap 24), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "sc",
+     "swing": -1,
+     "detail": "net -1 places across SC windows (L49-52:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 1,
+     "race": "Australian Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +2 places across SC windows (L12-13:+1, L19-19:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 12,
+     "race": "Dutch Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L55-56:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 7,
+     "race": "Barcelona Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L63-63:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 13,
+     "race": "Italian Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L28-28:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +2 places across SC windows (L66-70:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "sc",
+     "swing": 8,
+     "detail": "net +4 places across SC windows (L20-25:+4)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Nico H\u00fclkenberg",
+   "team": "Audi",
+   "pts": 12.0,
+   "f1": 0.0,
+   "f2": -12.0,
+   "f3": 0.0,
+   "f4": -11.0,
+   "f5": 0.0,
+   "bad": -23.0,
+   "good": 0,
+   "net": -23.0,
+   "items": [
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "pit",
+     "swing": -10,
+     "detail": "slow stop +14.4s (lap 35), dropped 6 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": -6,
+     "detail": "net -4 places across SC windows (L23-27:-4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": -4,
+     "detail": "net -6 places across SC windows (L45-47:-4, L60-62:-2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +6.6s (lap 20), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 14,
+     "race": "Spanish Grand Prix",
+     "f": "sc",
+     "swing": -1,
+     "detail": "net -1 places across SC windows (L15-15:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 20,
+     "race": "Brazilian Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +11.4s (lap 61), dropped 1 place(s) that stuck",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Arvid Lindblad",
+   "team": "RB F1 Team",
+   "pts": 37.0,
+   "f1": -2.0,
+   "f2": 0.0,
+   "f3": -7.0,
+   "f4": 0.0,
+   "f5": 0.0,
+   "bad": -9.0,
+   "good": 0,
+   "net": -9.0,
+   "items": [
+    {
+     "rnd": 14,
+     "race": "Spanish Grand Prix",
+     "f": "sc",
+     "swing": -6,
+     "detail": "net -3 places across SC windows (L15-15:-3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "collision",
+     "swing": -6.0,
+     "detail": "taken out running P7 (lap 58), fault=no",
+     "conf": "measured"
+    },
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "car",
+     "swing": -2,
+     "detail": "running P9 when it failed (lap 0)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 23,
+     "race": "Abu Dhabi Grand Prix",
+     "f": "collision",
+     "swing": -1.0,
+     "detail": "taken out running P9 (lap 0), fault=shared",
+     "conf": "measured"
+    },
+    {
+     "rnd": 7,
+     "race": "Barcelona Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L63-63:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 16,
+     "race": "Bahrain Grand Prix in Malaysia",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +2 places across SC windows (L10-10:+1, L48-51:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L66-70:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L37-38:+1)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Esteban Ocon",
+   "team": "Haas F1 Team",
+   "pts": 7.0,
+   "f1": 0.0,
+   "f2": -4.0,
+   "f3": 0.0,
+   "f4": 0.0,
+   "f5": 0.0,
+   "bad": -4.0,
+   "good": 0,
+   "net": -4.0,
+   "items": [
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "pit",
+     "swing": -4,
+     "detail": "slow stop +14.5s (lap 21), dropped 5 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 14,
+     "race": "Spanish Grand Prix",
+     "f": "sc",
+     "swing": -4,
+     "detail": "net -3 places across SC windows (L15-15:-3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +4 places across SC windows (L23-27:+4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L66-70:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L37-38:+1)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Gabriel Bortoleto",
+   "team": "Audi",
+   "pts": 15.0,
+   "f1": 0.0,
+   "f2": -4.0,
+   "f3": 0.0,
+   "f4": 2.0,
+   "f5": 0.0,
+   "bad": -4.0,
+   "good": 2.0,
+   "net": -2.0,
+   "items": [
+    {
+     "rnd": 1,
+     "race": "Australian Grand Prix",
+     "f": "pit",
+     "swing": -4,
+     "detail": "slow stop +4.4s (lap 33), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 13,
+     "race": "Italian Grand Prix",
+     "f": "sc",
+     "swing": -1,
+     "detail": "net -1 places across SC windows (L28-28:-1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +4 places across SC windows (L12-12:+4)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L45-47:+1)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Valtteri Bottas",
+   "team": "Cadillac F1 Team",
+   "pts": 0.0,
+   "f1": 0.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": -1.0,
+   "f5": 0.0,
+   "bad": -1.0,
+   "good": 0,
+   "net": -1.0,
+   "items": [
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": -1,
+     "detail": "net -3 places across SC windows (L11-13:-3)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Yuki Tsunoda",
+   "team": "RB F1 Team",
+   "pts": 1.0,
+   "f1": 0.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": -1.0,
+   "f5": 0.0,
+   "bad": -1.0,
+   "good": 0,
+   "net": -1.0,
+   "items": [
+    {
+     "rnd": 12,
+     "race": "Dutch Grand Prix",
+     "f": "sc",
+     "swing": -1,
+     "detail": "net -1 places across SC windows (L55-56:-1)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Alexander Albon",
+   "team": "Williams",
+   "pts": 5.0,
+   "f1": 0.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": 0.0,
+   "f5": 0.0,
+   "bad": 0,
+   "good": 0,
+   "net": 0.0,
+   "items": [
+    {
+     "rnd": 1,
+     "race": "Australian Grand Prix",
+     "f": "sc",
+     "swing": -1,
+     "detail": "net -2 places across SC windows (L12-13:-2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 4,
+     "race": "Miami Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L6-11:+1)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Sergio P\u00e9rez",
+   "team": "Cadillac F1 Team",
+   "pts": 0.0,
+   "f1": 0.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": 0.0,
+   "f5": 0.0,
+   "bad": 0,
+   "good": 0,
+   "net": 0.0,
+   "items": []
+  },
+  {
+   "name": "Lance Stroll",
+   "team": "Aston Martin",
+   "pts": 0.0,
+   "f1": 0.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": 0.0,
+   "f5": 0.0,
+   "bad": 0,
+   "good": 0,
+   "net": 0.0,
+   "items": []
+  },
+  {
+   "name": "Rafael Camara",
+   "team": "Haas F1 Team",
+   "pts": 0.0,
+   "f1": 0.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": 0.0,
+   "f5": 0.0,
+   "bad": 0,
+   "good": 0,
+   "net": 0.0,
+   "items": []
+  },
+  {
+   "name": "Ryo Hirakawa",
+   "team": "Haas F1 Team",
+   "pts": 1.0,
+   "f1": 0.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": 1.0,
+   "f5": 0.0,
+   "bad": 0,
+   "good": 1.0,
+   "net": 1.0,
+   "items": [
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L45-47:-1, L60-62:+2)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Oliver Bearman",
+   "team": "Haas F1 Team",
+   "pts": 20.0,
+   "f1": 0.0,
+   "f2": -2.0,
+   "f3": 0.0,
+   "f4": 5.0,
+   "f5": 0.0,
+   "bad": -2.0,
+   "good": 5.0,
+   "net": 3.0,
+   "items": [
+    {
+     "rnd": 5,
+     "race": "Canadian Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +20.5s (lap 30), dropped 1 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 20,
+     "race": "Brazilian Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +15.9s (lap 16), dropped 7 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L37-38:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +2 places across SC windows (L11-13:+2)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Franco Colapinto",
+   "team": "Alpine F1 Team",
+   "pts": 35.0,
+   "f1": 0.0,
+   "f2": -1.0,
+   "f3": 0.0,
+   "f4": 5.0,
+   "f5": 0.0,
+   "bad": -1.0,
+   "good": 5.0,
+   "net": 4.0,
+   "items": [
+    {
+     "rnd": 14,
+     "race": "Spanish Grand Prix",
+     "f": "sc",
+     "swing": -6,
+     "detail": "net -3 places across SC windows (L15-15:-3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": -1,
+     "detail": "net -7 places across SC windows (L31-35:-7)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +6.3s (lap 27), dropped 3 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +3 places across SC windows (L11-13:+3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 7,
+     "race": "Barcelona Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L63-63:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 9,
+     "race": "British Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L49-52:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 13,
+     "race": "Italian Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +2 places across SC windows (L28-28:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "sc",
+     "swing": 7,
+     "detail": "net +4 places across SC windows (L20-25:+4)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Fernando Alonso",
+   "team": "Aston Martin",
+   "pts": 7.0,
+   "f1": 0.0,
+   "f2": 0.0,
+   "f3": 0.0,
+   "f4": 4.0,
+   "f5": 0.0,
+   "bad": 0,
+   "good": 4.0,
+   "net": 4.0,
+   "items": [
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L66-70:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 16,
+     "race": "Bahrain Grand Prix in Malaysia",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +2 places across SC windows (L48-51:+2)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Carlos Sainz",
+   "team": "Williams",
+   "pts": 11.0,
+   "f1": 0.0,
+   "f2": -1.0,
+   "f3": 0.0,
+   "f4": 7.0,
+   "f5": 0.0,
+   "bad": -1.0,
+   "good": 7.0,
+   "net": 6.0,
+   "items": [
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +5.4s (lap 20), dropped 1 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 4,
+     "race": "Miami Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L6-11:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L37-38:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +3 places across SC windows (L11-13:+3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 21,
+     "race": "Las Vegas Grand Prix",
+     "f": "sc",
+     "swing": 3,
+     "detail": "net +2 places across SC windows (L20-25:+2)",
+     "conf": "measured"
+    }
+   ]
+  },
+  {
+   "name": "Liam Lawson",
+   "team": "RB F1 Team",
+   "pts": 84.0,
+   "f1": 0.0,
+   "f2": -5.0,
+   "f3": 0.0,
+   "f4": 21.0,
+   "f5": 0.0,
+   "bad": -5.0,
+   "good": 21.0,
+   "net": 16.0,
+   "items": [
+    {
+     "rnd": 7,
+     "race": "Barcelona Grand Prix",
+     "f": "pit",
+     "swing": -4,
+     "detail": "slow stop +3.8s (lap 11), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 15,
+     "race": "Azerbaijan Grand Prix",
+     "f": "pit",
+     "swing": -1,
+     "detail": "slow stop +8.4s (lap 36), dropped 2 place(s) that stuck",
+     "conf": "measured"
+    },
+    {
+     "rnd": 3,
+     "race": "Japanese Grand Prix",
+     "f": "sc",
+     "swing": 1,
+     "detail": "net +1 places across SC windows (L23-27:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 6,
+     "race": "Monaco Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L66-70:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 7,
+     "race": "Barcelona Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +1 places across SC windows (L63-63:+1)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 22,
+     "race": "Qatar Grand Prix",
+     "f": "sc",
+     "swing": 2,
+     "detail": "net +3 places across SC windows (L12-12:+3)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 2,
+     "race": "Chinese Grand Prix",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +2 places across SC windows (L11-13:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 16,
+     "race": "Bahrain Grand Prix in Malaysia",
+     "f": "sc",
+     "swing": 4,
+     "detail": "net +2 places across SC windows (L48-51:+2)",
+     "conf": "measured"
+    },
+    {
+     "rnd": 19,
+     "race": "Mexico City Grand Prix",
+     "f": "sc",
+     "swing": 6,
+     "detail": "net +5 places across SC windows (L45-47:+4, L60-62:+1)",
+     "conf": "measured"
+    }
+   ]
+  }
+ ],
+ "abudhabi": {
+  "meta": {
+   "name": "Abu Dhabi Grand Prix",
+   "season": "2026",
+   "round": "23",
+   "date": "2026-12-06",
+   "circuit": "Yas Marina Circuit"
+  },
+  "overround": 20.06,
+  "rows": [
+   {
+    "name": "Max Verstappen",
+    "team": "Red Bull",
+    "pos": 1,
+    "grid": 4,
+    "xpts": 18.2,
+    "act": 25.0,
+    "delta": 6.8,
+    "dnf": false
+   },
+   {
+    "name": "Oscar Piastri",
+    "team": "McLaren",
+    "pos": 2,
+    "grid": 5,
+    "xpts": 8.4,
+    "act": 18.0,
+    "delta": 9.6,
+    "dnf": false
+   },
+   {
+    "name": "Andrea Kimi Antonelli",
+    "team": "Mercedes",
+    "pos": 3,
+    "grid": 2,
+    "xpts": 17.3,
+    "act": 15.0,
+    "delta": -2.3,
+    "dnf": false
+   },
+   {
+    "name": "George Russell",
+    "team": "Mercedes",
+    "pos": 4,
+    "grid": 3,
+    "xpts": 11.9,
+    "act": 12.0,
+    "delta": 0.1,
+    "dnf": false
+   },
+   {
+    "name": "Lando Norris",
+    "team": "McLaren",
+    "pos": 5,
+    "grid": 7,
+    "xpts": 12.1,
+    "act": 10.0,
+    "delta": -2.1,
+    "dnf": false
+   },
+   {
+    "name": "Lewis Hamilton",
+    "team": "Ferrari",
+    "pos": 6,
+    "grid": 6,
+    "xpts": 8.3,
+    "act": 8.0,
+    "delta": -0.3,
+    "dnf": false
+   },
+   {
+    "name": "Charles Leclerc",
+    "team": "Ferrari",
+    "pos": 7,
+    "grid": 8,
+    "xpts": 8.4,
+    "act": 6.0,
+    "delta": -2.4,
+    "dnf": false
+   },
+   {
+    "name": "Isack Hadjar",
+    "team": "Red Bull",
+    "pos": 8,
+    "grid": 1,
+    "xpts": 8.4,
+    "act": 4.0,
+    "delta": -4.4,
+    "dnf": false
+   },
+   {
+    "name": "Pierre Gasly",
+    "team": "Alpine F1 Team",
+    "pos": 9,
+    "grid": 11,
+    "xpts": 0.6,
+    "act": 2.0,
+    "delta": 1.4,
+    "dnf": false
+   },
+   {
+    "name": "Oliver Bearman",
+    "team": "Haas F1 Team",
+    "pos": 10,
+    "grid": 14,
+    "xpts": 0.6,
+    "act": 1.0,
+    "delta": 0.4,
+    "dnf": false
+   },
+   {
+    "name": "Franco Colapinto",
+    "team": "Alpine F1 Team",
+    "pos": 11,
+    "grid": 13,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Nico H\u00fclkenberg",
+    "team": "Audi",
+    "pos": 12,
+    "grid": 12,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Liam Lawson",
+    "team": "RB F1 Team",
+    "pos": 13,
+    "grid": 10,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Carlos Sainz",
+    "team": "Williams",
+    "pos": 14,
+    "grid": 15,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Rafael Camara",
+    "team": "Haas F1 Team",
+    "pos": 15,
+    "grid": 18,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Fernando Alonso",
+    "team": "Aston Martin",
+    "pos": 16,
+    "grid": 19,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Alexander Albon",
+    "team": "Williams",
+    "pos": 17,
+    "grid": 17,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Lance Stroll",
+    "team": "Aston Martin",
+    "pos": 18,
+    "grid": 20,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Sergio P\u00e9rez",
+    "team": "Cadillac F1 Team",
+    "pos": 19,
+    "grid": 22,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": false
+   },
+   {
+    "name": "Gabriel Bortoleto",
+    "team": "Audi",
+    "pos": 20,
+    "grid": 16,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": true
+   },
+   {
+    "name": "Valtteri Bottas",
+    "team": "Cadillac F1 Team",
+    "pos": 21,
+    "grid": 21,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": true
+   },
+   {
+    "name": "Arvid Lindblad",
+    "team": "RB F1 Team",
+    "pos": 22,
+    "grid": 9,
+    "xpts": 0.6,
+    "act": 0.0,
+    "delta": -0.6,
+    "dnf": true
+   }
+  ]
+ }
+};
+DATA.season = {"corr":0.85,"grid_curve":{"1":17.304,"2":14.551,"3":11.971,"4":10.551,"5":10.217,"6":8.304,"7":6.623,"8":4.681,"9":3.478,"10":2.13,"11":1.652,"12":1.087,"13":0.942,"14":0.957,"15":0.797,"16":0.71,"17":0.478,"18":0.739,"19":0.667,"20":1.014},"rows":[{"name":"Andrea Kimi Antonelli","team":"Mercedes","xpts":292.3,"act":411,"delta":118.7},{"name":"Max Verstappen","team":"Red Bull","xpts":226.6,"act":321,"delta":94.4},{"name":"Lewis Hamilton","team":"Ferrari","xpts":224.4,"act":256,"delta":31.6},{"name":"Lando Norris","team":"McLaren","xpts":230.2,"act":251,"delta":20.8},{"name":"Liam Lawson","team":"RB F1 Team","xpts":72.1,"act":84,"delta":11.9},{"name":"Charles Leclerc","team":"Ferrari","xpts":222.2,"act":228,"delta":5.8},{"name":"Ryo Hirakawa","team":"Haas F1 Team","xpts":0.7,"act":1,"delta":0.3},{"name":"Oscar Piastri","team":"McLaren","xpts":179.5,"act":179,"delta":-0.5},{"name":"Yuki Tsunoda","team":"RB F1 Team","xpts":2.7,"act":1,"delta":-1.7},{"name":"Rafael Camara","team":"Haas F1 Team","xpts":3.9,"act":0,"delta":-3.9},{"name":"Franco Colapinto","team":"Alpine F1 Team","xpts":40.3,"act":35,"delta":-5.3},{"name":"Esteban Ocon","team":"Haas F1 Team","xpts":14.1,"act":7,"delta":-7.1},{"name":"Carlos Sainz","team":"Williams","xpts":18.7,"act":11,"delta":-7.7},{"name":"Oliver Bearman","team":"Haas F1 Team","xpts":32.0,"act":20,"delta":-12.0},{"name":"Fernando Alonso","team":"Aston Martin","xpts":20.5,"act":7,"delta":-13.5},{"name":"Alexander Albon","team":"Williams","xpts":20.4,"act":5,"delta":-15.4},{"name":"Valtteri Bottas","team":"Cadillac F1 Team","xpts":16.8,"act":0,"delta":-16.8},{"name":"Sergio P\u00e9rez","team":"Cadillac F1 Team","xpts":18.0,"act":0,"delta":-18.0},{"name":"Gabriel Bortoleto","team":"Audi","xpts":33.3,"act":15,"delta":-18.3},{"name":"Lance Stroll","team":"Aston Martin","xpts":18.5,"act":0,"delta":-18.5},{"name":"Isack Hadjar","team":"Red Bull","xpts":149.2,"act":130,"delta":-19.2},{"name":"George Russell","team":"Mercedes","xpts":283.0,"act":260,"delta":-23.0},{"name":"Pierre Gasly","team":"Alpine F1 Team","xpts":79.2,"act":52,"delta":-27.2},{"name":"Arvid Lindblad","team":"RB F1 Team","xpts":66.3,"act":37,"delta":-29.3},{"name":"Nico H\u00fclkenberg","team":"Audi","xpts":42.4,"act":12,"delta":-30.4}]};
+const TEAM={"Mercedes":"#27F4D2","Red Bull":"#3671C6","McLaren":"#FF8000","Ferrari":"#E8002D",
+  "Williams":"#64C4FF","Alpine F1 Team":"#0093CC","Aston Martin":"#229971","Haas F1 Team":"#B6BABD",
+  "Audi":"#4DA64D","RB F1 Team":"#6692FF","Cadillac F1 Team":"#CBA869"};
+const FINFO={car:{l:"Car failure",c:"var(--blue)"},pit:{l:"Pit delay",c:"var(--amber)"},
+  collision:{l:"Collision",c:"var(--crimson)"},sc:{l:"Safety car",c:"var(--purple)"},
+  strategy:{l:"Strategy",c:"#d9a441"}};
+const fmt=v=>(v<0?"−":v>0?"+":"")+Math.abs(Math.round(v*10)/10);
+
+// ---- Bad Luck chart ----
+const luck=DATA.luck.filter(d=>d.net!==0||d.bad!==0||d.good!==0);
+const maxAbs=Math.max(...luck.map(d=>Math.abs(d.net)));
+const zeroPct=76;              // zero-line position (%)
+const s=zeroPct/maxAbs;        // one shared scale so +N and −N read as equal lengths
+const chart=document.getElementById("luckchart");
+luck.forEach((d,i)=>{
+  const row=document.createElement("div");row.className="row";row.dataset.i=i;
+  const unlucky=d.net<0;
+  const w=Math.abs(d.net)*s;
+  const col=unlucky?"var(--bad)":"var(--good)";
+  const barStyle=unlucky
+    ?`right:${100-zeroPct}%;width:${w}%;background:${col}`
+    :`left:${zeroPct}%;width:${w}%;background:${col}`;
+  const valStyle=unlucky?`left:calc(${zeroPct}% + 6px);text-align:left`:`left:calc(${zeroPct + w}% + 6px);text-align:left`;
+  row.innerHTML=`<div class="rname"><span class="tdot" style="background:${TEAM[d.team]||'#888'}"></span>${d.name.replace('Andrea Kimi ','')}</div>
+    <div class="barbox"><div class="zero" style="left:${zeroPct}%"></div>
+    <div class="bar" style="${barStyle}"></div>
+    <div class="bval" style="${valStyle};color:${col}">${fmt(d.net)}</div></div>`;
+  row.onclick=()=>select(i);
+  chart.appendChild(row);
+});
+
+function select(i){
+  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('active',+r.dataset.i===i));
+  const d=luck[i];
+  const factors=[["Car",d.f1],["Pit",d.f2],["Collision",d.f3],["Safety car",d.f4],["Strategy",d.f5]];
+  const items=d.items.slice().sort((a,b)=>a.swing-b.swing).filter(it=>Math.abs(it.swing)>=1);
+  const netCol=d.net<0?"var(--bad)":d.net>0?"var(--good)":"var(--mut)";
+  document.getElementById("panel").innerHTML=`
+    <h3>${d.name}</h3><div class="pteam" style="color:${TEAM[d.team]||'var(--mut)'}">${d.team} · ${d.pts} pts scored</div>
+    <div class="netbig" style="color:${netCol}">${fmt(d.net)} <small>net luck (pts)</small></div>
+    <div class="fbreak">${factors.map(([l,v])=>`<div class="fchip"><div class="fl">${l}</div>
+      <div class="fv" style="color:${v<0?'var(--bad)':v>0?'var(--good)':'var(--mut2)'}">${v?fmt(v):'0'}</div></div>`).join('')}</div>
+    <div class="mut" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 2px">The receipts</div>
+    <div class="receipts">${items.map(it=>{const f=FINFO[it.f];const c=it.swing<0?'var(--bad)':'var(--good)';
+      return `<div class="rcp"><span class="fbadge" style="color:${f.c};border:1px solid ${f.c}33;background:${f.c}14">${f.l}</span>
+        <div class="rt"><div class="rr">${it.race.replace(' Grand Prix','')}</div><div class="rd">${it.detail}</div></div>
+        <div class="rs" style="color:${c}">${fmt(it.swing)}</div></div>`;}).join('')||'<p class="mut" style="font-size:13px;padding:10px 0">No material incidents.</p>'}</div>`;
+}
+select(0);
+
+// ---- Abu Dhabi table ----
+document.getElementById("ovr").textContent=DATA.abudhabi.overround+"%";
+const ad=DATA.abudhabi.rows;
+let html=`<thead><tr><th>Pos</th><th>Driver</th><th class="num">Grid</th><th class="num">Market xPts</th><th class="num">Actual</th><th class="num">Δ vs market</th></tr></thead><tbody>`;
+ad.forEach(r=>{
+  const dcol=r.delta>0.5?"var(--good)":r.delta<-0.5?"var(--bad)":"var(--mut)";
+  const dtxt=r.delta===null?"—":fmt(r.delta);
+  html+=`<tr><td class="num" style="color:var(--mut2)">P${r.pos}</td>
+    <td><span class="tdot" style="display:inline-block;width:3px;height:12px;vertical-align:-1px;margin-right:7px;border-radius:2px;background:${TEAM[r.team]||'#888'}"></span>${r.name.replace('Andrea Kimi ','')}${r.dnf?' <span class="mut" style="font-size:11px">DNF</span>':''}</td>
+    <td class="num mut">P${r.grid}</td>
+    <td class="num">${r.xpts!==null?r.xpts:'—'}</td>
+    <td class="num" style="font-weight:700">${r.act}</td>
+    <td class="num" style="color:${dcol};font-weight:700">${dtxt}</td></tr>`;
+});
+document.getElementById("adtable").innerHTML=html+"</tbody>";
+
+// ---- Season Expected Points ----
+const S=DATA.season;
+document.getElementById("corr").textContent=S.corr;
+const gmax=Math.max(...Object.values(S.grid_curve));
+let gc="";
+for(let g=1;g<=15;g++){const v=S.grid_curve[g]||0;const h=Math.max(2,v/gmax*100);
+  gc+=`<div class="gcbar"><div class="gcfill" style="height:${h}%"><span>${Math.round(v)}</span></div><div class="gclab">P${g}</div></div>`;}
+document.getElementById("gridcurve").innerHTML=gc;
+
+let sh=`<thead><tr><th>Driver</th><th class="num">Grid xPts</th><th class="num">Actual</th><th class="num">Δ vs grid</th></tr></thead><tbody>`;
+S.rows.forEach(r=>{
+  const dc=r.delta>3?"var(--good)":r.delta<-3?"var(--bad)":"var(--mut)";
+  sh+=`<tr><td><span class="tdot" style="display:inline-block;width:3px;height:12px;vertical-align:-1px;margin-right:7px;border-radius:2px;background:${TEAM[r.team]||'#888'}"></span>${r.name.replace('Andrea Kimi ','')}</td>
+    <td class="num mut">${r.xpts.toFixed(1)}</td>
+    <td class="num" style="font-weight:700">${r.act}</td>
+    <td class="num" style="color:${dc};font-weight:700">${fmt(r.delta)}</td></tr>`;
+});
+document.getElementById("seasontable").innerHTML=sh+"</tbody>";
+</script>
+</body>
+</html>
