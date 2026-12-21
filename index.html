@@ -20,8 +20,9 @@
 <meta name="twitter:description" content="The 2026 Drivers' Championship, re-run with luck removed.">
 <meta name="twitter:image" content="https://www.f1xps.com/og.png?v=5">
 <meta name="theme-color" content="#07090c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090c'/%3E%3Ctext x='16' y='22' font-family='Arial Black,Arial' font-size='15' font-weight='900' fill='%23fff' text-anchor='middle'%3Ef%3C/text%3E%3Cpath d='M18 9 L24 9 L21 23 L15 23 Z' fill='%23e8002d'/%3E%3C/svg%3E">
-<link rel="alternate icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="180x180" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -64,6 +65,8 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 .logo{font-family:var(--head);font-weight:800;font-size:22px;letter-spacing:.3px;display:flex;align-items:center;gap:1px}
 .logo .r{color:var(--accent);transform:skewX(-9deg);display:inline-block;font-weight:800}
 .logo small{font-weight:600;font-size:11px;color:var(--mut);letter-spacing:.18em;margin-left:8px;text-transform:uppercase}
+.logoimg{height:28px;width:auto;display:block}
+footer .logoimg{height:22px}
 .spacer{flex:1}
 .seasonsel{display:flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:999px;
   padding:6px 12px;font-family:var(--head);font-weight:700;font-size:14px;letter-spacing:.04em;background:var(--bg2)}
@@ -137,7 +140,10 @@ section{padding:30px 0;scroll-margin-top:108px}
 .dname{min-width:0}
 .dname .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dname .nm .fn{color:var(--mut);font-weight:500}
-.dname .tm{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dname .tm{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.dhead{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:var(--tc,#2a2d33);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
+.dhead.noimg{display:none}
+.tlogo{height:14px;width:14px;object-fit:contain;flex:0 0 auto;margin-right:5px;opacity:.95}
 .c-act{font-family:var(--head);font-weight:600;font-size:18px;color:var(--mut)}
 .c-nol{font-family:var(--head);font-weight:800;font-size:21px}
 .c-nol .diff-sub{display:none}
@@ -356,7 +362,7 @@ footer .logo{font-size:18px}
 
 <header class="top">
   <div class="wrap">
-    <div class="logo">f<span class="r">1</span>XPs<small>xP for F1</small></div>
+    <div class="logo"><img class="logoimg" src="assets/logo.png" alt="f1XPs — xP for F1"></div>
     <div class="spacer"></div>
     <button class="seasonsel" id="seasonBtn" aria-label="Season">
       2026 <svg width="11" height="11" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
@@ -521,7 +527,7 @@ footer .logo{font-size:18px}
 </main>
 
 <footer><div class="wrap">
-  <div class="logo">f<span class="r">1</span>XPs</div>
+  <div class="logo"><img class="logoimg" src="assets/logo.png" alt="f1XPs"></div>
   <div>An independent 2026 Formula 1 luck study · <span id="fSrc">Betfair odds + classified race incidents</span></div>
   <div><a href="#method" style="color:var(--mut);text-decoration:underline">Methodology</a></div>
 </div></footer>
@@ -566,13 +572,14 @@ DATA.drivers.forEach(d=>{
   wrap.className='rowwrap'+(d.estPos<=3?' pod':'')+(d.estPos===1?' pod1':'');
   wrap.dataset.id=d.id; wrap.style.setProperty('--tc',d.color);
   const first=d.name.replace(d.surname,'').trim();
+  const tslug=d.teamName.toLowerCase().replace(/ /g,'-');
   wrap.innerHTML=`
     <button class="row" aria-expanded="false">
       <div class="c-pos"><span class="posn num">${d.estPos}</span><span class="mvwrap">${moveHtml(d)}</span></div>
       <div class="c-drv">
         <svg class="caret" width="14" height="14" viewBox="0 0 14 14"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="acc"></span><span class="code">${d.code}</span>
-        <span class="dname"><span class="nm"><span class="fn">${first} </span>${d.surname}</span><span class="tm">${d.teamName}</span></span>
+        <span class="acc"></span><img class="dhead" src="assets/drivers/${d.id}.png" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/drivers/_blank.png'"><span class="code">${d.code}</span>
+        <span class="dname"><span class="nm"><span class="fn">${first} </span>${d.surname}</span><span class="tm"><img class="tlogo" src="assets/teams/${tslug}.png" alt="" loading="lazy" onerror="this.remove()">${d.teamName}</span></span>
       </div>
       <div class="c-act num r">${d.actPts}</div>
       <div class="c-nol num r">${d.estPts}<span class="diff-sub">${diffHtml(d)}</span></div>
