@@ -108,6 +108,9 @@ section{padding:30px 0;scroll-margin-top:108px}
 /* ---- segmented toggle ---- */
 .seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;padding:4px;
   position:relative;gap:2px}
+.seg[hidden]{display:none}
+.tbadge{width:30px;height:30px;border-radius:50%;flex:0 0 auto;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(24,26,31,.15)}
+.tbadge img{width:19px;height:19px;object-fit:contain}
 .seg button{position:relative;z-index:2;padding:9px 18px;border-radius:999px;font-family:var(--head);
   font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13.5px;color:var(--mut);transition:color .25s}
 .seg button[aria-pressed=true]{color:#fff}
@@ -402,7 +405,7 @@ footer .logo{font-size:18px}
 }
 @media(max-width:374px){
   .code{display:none}
-  .dhead{display:none}
+  .dhead,.tbadge{display:none}
   .thead,.row{grid-template-columns:26px minmax(0,1fr) 48px 62px}
   .blbar{grid-template-columns:minmax(64px,1fr) 1.15fr 44px;gap:8px;padding:7px 10px}
 }
@@ -437,11 +440,18 @@ footer .logo{font-size:18px}
       <h2>Who beat the odds?</h2>
       <div class="sub">Every driver's <b>expected result</b>, the points and finishing position implied by the betting market before each Grand Prix, next to what they <b>actually achieved</b>. Green beats the market, red falls short. Expected and actual positions are each ranked across the season, so drivers outside the points still count. The season tables cover drivers with at least 10 Grand Prix starts, comparing matched race rows. <b>Cumulative</b> adds up the places each driver gained and lost against the market across the whole season.</div>
     </div></div>
-    <div class="seg" id="xpsSeg" role="group" aria-label="Metric" style="margin-bottom:16px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px">
+    <div class="seg" id="xpsEntSeg" role="group" aria-label="Entity">
+      <span class="thumb"></span>
+      <button data-ent="drivers" aria-pressed="true">Drivers</button>
+      <button data-ent="constructors" aria-pressed="false">Constructors</button>
+    </div>
+    <div class="seg" id="xpsSeg" role="group" aria-label="Metric">
       <span class="thumb"></span>
       <button data-xps="points" aria-pressed="true">Points</button>
       <button data-xps="positions" aria-pressed="false">Positions</button>
       <button data-xps="cumulative" aria-pressed="false">Cumulative</button>
+    </div>
     </div>
     <div class="seg" id="cumSeg" role="group" aria-label="Cumulative basis" style="margin:-4px 0 16px" hidden>
       <span class="thumb"></span>
@@ -8752,6 +8762,9 @@ $('#xpsSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#cumSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   cumMode=b.dataset.cum;$$('#cumSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   xpsSort.key='';moveSegThumb('#cumSeg');renderXPS();track('xps_cum_basis',{basis:cumMode});});
+$('#xpsEntSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  xpsEnt=b.dataset.ent;$$('#xpsEntSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  xpsSort.key='';moveSegThumb('#xpsEntSeg');renderXPS();track('xps_entity',{entity:xpsEnt});});
 
 /* ============ RACE EXPLORER ============ */
 let raceIdx=DATA.races.length-1, showAdv=false;
@@ -8843,7 +8856,7 @@ $('#shDl').addEventListener('click',()=>{const a=document.createElement('a');a.h
    by three-letter code. Default order is the supplied order; headers sort.
    A null percentage / missing forecast shows an en dash (the site uses no em
    dashes). */
-let xpsMode='points', cumMode='weighted';
+let xpsMode='points', cumMode='weighted', xpsEnt='drivers';
 const xpsSort={key:'',dir:-1}, xrSort={key:'',dir:-1};   // '' = supplied order
 const DASH='\u2013';
 const codeToDrv={}; DATA.drivers.forEach(d=>{codeToDrv[d.code]=d;});
@@ -8858,20 +8871,36 @@ const modelFin={}; DATA.races.forEach(r=>{const mm={};r.classification.forEach(c
    each change by how much room the driver had to move in that direction
    (fewer places available => more weight). Blank only when there is no forecast
    or no classified position. */
-const cumByCode={}, cumWByCode={};
+/* Weighted change = share of the places that were actually available to move in
+   that direction (gains divided by the room above, losses by the room below), so
+   a front-runner's inevitable big loss and a backmarker's easy big gain are both
+   scaled to how much was really on the table. Full swing = +/-1 per race. */
+function wchange(E,A,N){const raw=E-A; if(raw===0)return 0; const room=raw>0?(E-1):(N-E); return room>0?raw/room:0;}
+const cumByCode={}, cumWByCode={};           // per driver
+const teamAgg={}, TEAMS=[];                   // per constructor (includes reserves)
+function teamRec(t,color){let rec=teamAgg[t]; if(!rec){rec=teamAgg[t]={team:t,color:color,slug:t.toLowerCase().replace(/ /g,'-'),pExp:0,pAct:0,pN:0,gained:0,lost:0,net:0,races:0,wgained:0,wlost:0,wnet:0};TEAMS.push(t);} return rec;}
 XPSDATA.races.forEach(r=>{const N=r.drivers.length, mf=modelFin[r.round]||{};
   r.drivers.forEach(d=>{
+    const zm=xMeta(d.driverId), tn=zm.teamName||d.team, trec=teamRec(tn,zm.color);
+    if(d.expectedPoints!=null)trec.pExp+=d.expectedPoints;
+    if(d.actualPoints!=null)trec.pAct+=d.actualPoints;
     const E=d.expectedPosition, A=(d.actualPosition!=null?d.actualPosition:(mf[d.driverId]!=null?mf[d.driverId]:null));
     if(E==null||A==null)return;
     if(!(N>=2)||E<1||E>N||A<1||A>N)console.warn('XPS cumulative: out-of-range row',{round:r.round,driver:d.driverId,N,E,A});
-    const raw=E-A;
+    const raw=E-A, w=wchange(E,A,N);
     const c=cumByCode[d.driverId]||(cumByCode[d.driverId]={gained:0,lost:0,net:0,races:0});
     if(raw>0)c.gained+=raw; else if(raw<0)c.lost+=raw; c.net+=raw; c.races++;
-    let w=0; if(raw!==0){const room=raw>0?E-1:N-E; w=raw*(1.5-room/(N-1));}
     const cw=cumWByCode[d.driverId]||(cumWByCode[d.driverId]={gained:0,lost:0,net:0});
     if(w>0)cw.gained+=w; else if(w<0)cw.lost+=w; cw.net+=w;
+    if(raw>0)trec.gained+=raw; else if(raw<0)trec.lost+=raw; trec.net+=raw; trec.races++;
+    if(w>0)trec.wgained+=w; else if(w<0)trec.wlost+=w; trec.wnet+=w;
   });
 });
+/* constructor championship positions: rank by expected vs actual season points */
+(function(){const byExp=[...TEAMS].sort((a,b)=>teamAgg[b].pExp-teamAgg[a].pExp);
+  const byAct=[...TEAMS].sort((a,b)=>teamAgg[b].pAct-teamAgg[a].pAct);
+  byExp.forEach((t,i)=>teamAgg[t].expPos=i+1); byAct.forEach((t,i)=>teamAgg[t].actPos=i+1);
+  TEAMS.forEach(t=>{const r=teamAgg[t]; r.pDiff=r.pAct-r.pExp; r.pPct=r.pExp?+(r.pDiff/r.pExp*100).toFixed(1):null; r.placesGained=r.expPos-r.actPos;});})();
 function xMeta(code){const d=codeToDrv[code];return d?{id:d.id,code:d.code,surname:d.surname,teamName:d.teamName,color:d.color}:{id:'_blank',code:code,surname:code,teamName:'',color:'#888'};}
 
 function xpsRow(z,cols,titleAttr){
@@ -8881,6 +8910,13 @@ function xpsRow(z,cols,titleAttr){
       <div class="xdrv">
         <img class="dhead" src="assets/drivers/${z.id}.png" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/drivers/_blank.png'"><span class="code">${z.code}</span>
         <span class="dname"><span class="nm"><span class="fn">${first} </span>${z.surname}${NAT[z.id]?`<img class="dflag" src="https://flagcdn.com/${NAT[z.id]}.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="tm"><img class="tlogo" src="assets/teams/${tslug}.png" alt="" loading="lazy" onerror="this.remove()">${z.teamName||''}</span></span>
+      </div>${cols}</div>`;
+}
+function teamRow(rec,cols,titleAttr){
+  return `<div class="xrow" style="--tc:${rec.color}"${titleAttr||''}>
+      <div class="xdrv">
+        <span class="tbadge"><img class="tlogo" src="assets/teams/${rec.slug}.png" alt="" loading="lazy" onerror="this.remove()"></span>
+        <span class="dname"><span class="nm">${rec.team}</span></span>
       </div>${cols}</div>`;
 }
 function overCell(d,subHtml){
@@ -8908,6 +8944,44 @@ function renderXPS(){
   const pos=xpsMode==='positions', cum=xpsMode==='cumulative';
   head.classList.toggle('pos',pos||cum); el.classList.toggle('pos',pos||cum);
   $('#cumSeg').hidden=!cum;
+  if(xpsEnt==='constructors'){
+    const teams=TEAMS.map(t=>teamAgg[t]);
+    if(cum){
+      const wt=cumMode==='weighted', fmt=v=>wt?v.toFixed(2):String(v);
+      const g=r=>wt?r.wgained:r.gained, l=r=>wt?r.wlost:r.lost, n=r=>wt?r.wnet:r.net;
+      head.innerHTML=`<div class="xsort" data-sort="driver">Constructor</div><div class="r xsort" data-sort="exp">Gained</div><div class="r xsort" data-sort="act">Lost</div><div class="r xsort" data-sort="over">Net</div>`;
+      const cval=(r,k)=>k==='driver'?r.team.toLowerCase():k==='exp'?g(r):k==='act'?l(r):n(r);
+      let rows=teams.slice();
+      if(xpsSort.key)sortX(rows,xpsSort,cval); else rows.sort((a,b)=>n(b)-n(a)||g(b)-g(a));
+      markSort('#xpsHead',xpsSort);
+      const tip=wt?'Places the team&#39;s cars gained or lost against the market, weighted by how much room they had to move in that direction.':'Places the team&#39;s cars gained or lost against the market, summed across the season.';
+      el.innerHTML=rows.map(r=>{
+        const G=`<div class="r xcol"><b class="xdelta ${g(r)>0?'pos':'zero'}">+${fmt(g(r))}</b></div>`;
+        const L=`<div class="r xcol"><b class="xdelta ${l(r)<0?'neg':'zero'}">${fmt(l(r))}</b></div>`;
+        const nv=n(r),N=`<div class="r xcol"><b class="xdelta ${nv>0?'pos':nv<0?'neg':'zero'}">${nv>0?'+':''}${fmt(nv)}</b></div>`;
+        return teamRow(r,G+L+N,` title="${tip}"`);
+      }).join('');
+      return;
+    }
+    head.innerHTML=pos
+      ?`<div class="xsort" data-sort="driver">Constructor</div><div class="r xsort" data-sort="exp">XPS pos</div><div class="r xsort" data-sort="act">Actual</div><div class="r xsort" data-sort="over">Places</div>`
+      :`<div class="xsort" data-sort="driver">Constructor</div><div class="r xsort" data-sort="exp">Expected</div><div class="r xsort" data-sort="act">Actual</div><div class="r xsort" data-sort="over">+/&minus;</div><div class="r xsort" data-sort="pct">%</div>`;
+    const tval=(r,k)=>k==='driver'?r.team.toLowerCase():k==='exp'?(pos?r.expPos:r.pExp):k==='act'?(pos?r.actPos:r.pAct):k==='pct'?r.pPct:(pos?r.placesGained:r.pDiff);
+    let rows=teams.slice();
+    if(xpsSort.key)sortX(rows,xpsSort,tval); else rows.sort((a,b)=>pos?a.actPos-b.actPos:b.pAct-a.pAct);
+    markSort('#xpsHead',xpsSort);
+    el.innerHTML=rows.map(r=>{let cols,title;
+      if(pos){
+        cols=`<div class="r xcol xexp"><b>P${r.expPos}</b></div>`+`<div class="r xcol"><b>P${r.actPos}</b></div>`+overCell(r.placesGained,placesSub(r.placesGained));
+        title=` title="Constructors: XPS P${r.expPos} vs actual P${r.actPos}, ranked by season points"`;
+      }else{
+        cols=`<div class="r xcol xexp"><b>${r.pExp}</b></div>`+`<div class="r xcol"><b>${r.pAct}</b></div>`+overCell(r.pDiff,'')+`<div class="r xcol xpct">${pctCell(r.pPct)}</div>`;
+        title=` title="${r.pAct} pts vs ${r.pExp} expected across the season"`;
+      }
+      return teamRow(r,cols,title);
+    }).join('');
+    return;
+  }
   if(cum){
     const wt=cumMode==='weighted', data=wt?cumWByCode:cumByCode, fmt=v=>wt?v.toFixed(2):String(v);
     head.innerHTML=`<div class="xsort" data-sort="driver">Driver</div><div class="r xsort" data-sort="exp">Gained</div><div class="r xsort" data-sort="act">Lost</div><div class="r xsort" data-sort="over">Net</div>`;
@@ -9101,7 +9175,7 @@ function showTab(name){
   for(const k in tabPanels){if(tabPanels[k])tabPanels[k].hidden=k!==name;}
   window.scrollTo({top:0,behavior:'auto'});
   if(name==='news')initSocials();
-  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#socFilter');});
+  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#socFilter');});
   track('tab_view',{tab:name});
 }
 tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -9117,11 +9191,11 @@ $('#races').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&raceIdx>0)set
 /* ============ INIT ============ */
 function init(){
   applyView('noluck',false); renderBL(); renderRace(); renderXPS(); renderXpsRace();
-  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#socFilter');});
+  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#socFilter');});
   handleHash();
 }
 window.addEventListener('hashchange',handleHash);
-window.addEventListener('resize',()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#cumSeg');moveSegThumb('#socFilter');});
+window.addEventListener('resize',()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#cumSeg');moveSegThumb('#socFilter');});
 if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init);
 document.fonts&&document.fonts.ready.then(()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');});
 </script>
