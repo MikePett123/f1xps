@@ -79,21 +79,22 @@ footer .logoimg{height:22px}
 .secnav .inner{max-width:var(--maxw);margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:7px 14px;
   scrollbar-width:none}
 .secnav .inner::-webkit-scrollbar{display:none}
-.secnav a{white-space:nowrap;font-family:var(--head);font-weight:600;text-transform:uppercase;letter-spacing:.09em;
+.secnav a,.secnav .tab{white-space:nowrap;font-family:var(--head);font-weight:600;text-transform:uppercase;letter-spacing:.09em;
   font-size:12.5px;color:var(--mut);padding:6px 11px;border-radius:999px;text-decoration:none;transition:.15s}
-.secnav a.on{color:var(--txt);background:var(--bg3)}
-.secnav a:hover{color:var(--txt)}
+.secnav .tab{background:none;border:0;cursor:pointer}
+.secnav a.on,.secnav .tab.on,.secnav .tab[aria-selected=true]{color:var(--txt);background:var(--bg3)}
+.secnav a:hover,.secnav .tab:hover{color:var(--txt)}
+.tabpanel[hidden]{display:none}
+.comingsoon{text-align:center;padding:clamp(56px,14vh,140px) 0;color:var(--mut)}
+.comingsoon .kicker{color:var(--mut2)}
+.comingsoon h2{font-size:clamp(28px,4.2vw,34px);font-weight:700;color:var(--txt);margin:10px 0 0}
+.comingsoon p{color:var(--mut);margin:10px auto 0;font-size:15px;max-width:44ch}
 
 /* ---- hero ---- */
 .hero{padding:clamp(24px,4vw,40px) 0 8px}
 .hero h1{font-size:clamp(36px,6vw,56px);font-weight:700;letter-spacing:-.5px;max-width:15ch;line-height:1.0}
 .hero h1 em{font-style:normal;color:var(--accent-text)}
 .hero p{color:var(--mut);max-width:60ch;margin:13px 0 0;font-size:clamp(15px,2.2vw,16px)}
-.herometa{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:15px}
-.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);
-  border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:7px 13px}
-.pill b{color:var(--txt);font-family:var(--head);font-weight:700;font-size:15px}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
 
 /* ---- section shell ---- */
 section{padding:30px 0;scroll-margin-top:108px}
@@ -200,24 +201,6 @@ section{padding:30px 0;scroll-margin-top:108px}
   border-radius:5px;padding:1px 6px;margin-left:7px}
 .chip-f.spc{color:#c3b2f0;border-color:#5b478a}
 .spf{font-size:8px;font-weight:700;vertical-align:top;margin-left:1px;color:#a78bfa}
-
-/* ---- talking points ---- */
-.tp-scroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(258px,1fr);gap:14px;overflow-x:auto;
-  padding:4px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
-.tp-scroll::-webkit-scrollbar{display:none}
-@media(min-width:900px){.tp-scroll{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-auto-columns:auto;overflow:visible}}
-.tp{scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:18px;background:
-  linear-gradient(160deg,color-mix(in srgb,var(--tc,#888) 14%,var(--card)),var(--card) 62%);
-  position:relative;overflow:hidden;text-align:left;min-height:150px;display:flex;flex-direction:column;transition:.18s}
-.tp:hover{transform:translateY(-2px);border-color:var(--line2)}
-.tp .acc2{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc,#888)}
-.tp .k{font-family:var(--head);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--mut)}
-.tp .stat{font-family:var(--head);font-weight:800;font-size:40px;line-height:1;margin:12px 0 2px}
-.tp .unit{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-family:var(--head);font-weight:600}
-.tp .who{font-weight:700;font-size:16px;margin-top:10px}
-.tp .ln{color:var(--mut);font-size:13px;margin-top:4px;flex:1}
-.tp .go{margin-top:10px;font-size:12px;color:var(--mut);font-weight:600;display:inline-flex;gap:5px;align-items:center}
-.tp:hover .go{color:var(--txt)}
 
 /* ---- bad luck index ---- */
 .bl-lens{margin:0 0 15px}
@@ -353,7 +336,6 @@ footer .logo{font-size:18px}
   .show-adv .rxhead,.show-adv .rxrow{grid-template-columns:minmax(0,1fr) 40px 46px 64px 52px}
   .show-adv .mkt{display:none}
   .thead.rxhead .colrdif{font-size:10px}
-  .tp .stat{font-size:34px}
 }
 @media(max-width:374px){
   .code{display:none}
@@ -371,31 +353,66 @@ footer .logo{font-size:18px}
   <div class="wrap">
     <div class="logo"><img class="logoimg" src="assets/logo-light.png" alt="f1XPs"></div>
     <div class="spacer"></div>
-    <button class="seasonsel" id="seasonBtn" aria-label="Season">
-      2026 <svg width="11" height="11" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-    </button>
   </div>
 </header>
 
-<nav class="secnav" aria-label="Sections">
+<nav class="secnav" aria-label="Sections" role="tablist">
   <div class="inner">
-    <a href="#standings" class="on">Standings</a>
-    <a href="#talking">Talking points</a>
-    <a href="#badluck">Bad Luck Index</a>
-    <a href="#races">Race by race</a>
-    <a href="#method">Methodology</a>
+    <button class="tab" id="tab-btn-xps" role="tab" aria-controls="tab-xps" aria-selected="false" data-tab="xps">XPS</button>
+    <button class="tab on" id="tab-btn-badluck" role="tab" aria-controls="tab-badluck" aria-selected="true" data-tab="badluck">Bad Luck Index</button>
+    <button class="tab" id="tab-btn-news" role="tab" aria-controls="tab-news" aria-selected="false" data-tab="news">News and Socials</button>
+    <button class="tab" id="tab-btn-method" role="tab" aria-controls="tab-method" aria-selected="false" data-tab="method">Methodology</button>
   </div>
 </nav>
 
 <main>
 <div class="wrap">
+
+  <!-- ===== XPS TAB (placeholder) ===== -->
+  <section class="tabpanel comingsoon" id="tab-xps" role="tabpanel" aria-labelledby="tab-btn-xps" hidden>
+    <div class="kicker">XPS</div>
+    <h2>Coming soon</h2>
+    <p>The expected-performance score is on its way.</p>
+  </section>
+
+  <!-- ===== BAD LUCK INDEX TAB ===== -->
+  <div class="tabpanel" id="tab-badluck" role="tabpanel" aria-labelledby="tab-btn-badluck">
   <section class="hero" id="top" style="scroll-margin-top:0">
     <h1>What if luck played <em>no part</em> in F1?</h1>
     <p>Discover how the Drivers' Championship could have finished without mechanical failures, unfortunate collisions, costly pit stops and other moments of good and bad fortune.</p>
-    <div class="herometa">
-      <span class="pill"><span class="dot"></span><b id="mRaces">23</b> races analysed</span>
-      <span class="pill">Season <b>2026</b></span>
-      <span class="pill">Updated after every Grand Prix</span>
+  </section>
+
+  <!-- BAD LUCK INDEX -->
+  <section id="badluck">
+    <div class="shead"><div>
+      <div class="kicker">The ledger</div>
+      <h2>Bad Luck Index</h2>
+      <div class="sub">Luck, measured incident by incident. By default we show <b>severity</b>: how much misfortune each driver endured, counting every mechanical retirement and not-at-fault collision regardless of grid position. That's why Stroll, Bottas and Alonso rank among the unluckiest: their cars failed again and again, but mostly outside the points, so <b>points</b> barely registers it. Switch lenses to compare. Left of the line is bad luck, right is good.</div>
+    </div></div>
+    <div class="seg bl-lens" id="lensSeg" role="group" aria-label="Measure luck in">
+      <span class="thumb"></span>
+      <button data-lens="points" aria-pressed="false">Points</button>
+      <button data-lens="positions" aria-pressed="false">Positions</button>
+      <button data-lens="severity" aria-pressed="true">Severity</button>
+    </div>
+    <div class="bl-head">
+      <div class="filters" id="blFilters" role="group" aria-label="Filter by incident type">
+        <button class="fchip" data-f="all" aria-pressed="true">All</button>
+        <button class="fchip" data-f="car" aria-pressed="false">Mechanical</button>
+        <button class="fchip" data-f="pit" aria-pressed="false">Pit stops</button>
+        <button class="fchip" data-f="collision" aria-pressed="false">Collisions</button>
+        <button class="fchip" data-f="sc" aria-pressed="false">Safety car</button>
+        <button class="fchip" data-f="strategy" aria-pressed="false">Strategy</button>
+      </div>
+      <div class="seg" id="luckSeg" role="group" aria-label="Sort order">
+        <span class="thumb"></span>
+        <button data-luck="unlucky" aria-pressed="true">Most unlucky</button>
+        <button data-luck="lucky" aria-pressed="false">Luckiest</button>
+      </div>
+    </div>
+    <div class="bl-grid">
+      <div class="blbars" id="blBars"></div>
+      <div class="bl-detail" id="blDetail"></div>
     </div>
   </section>
 
@@ -440,50 +457,6 @@ footer .logo{font-size:18px}
     </div>
   </section>
 
-  <!-- TALKING POINTS -->
-  <section id="talking">
-    <div class="shead"><div>
-      <div class="kicker">Season in numbers</div>
-      <h2>Talking points</h2>
-      <div class="sub">The stories the luck ledger tells about 2026. Tap a card to jump to the detail.</div>
-    </div></div>
-    <div class="tp-scroll" id="tpScroll"></div>
-  </section>
-
-  <!-- BAD LUCK INDEX -->
-  <section id="badluck">
-    <div class="shead"><div>
-      <div class="kicker">The ledger</div>
-      <h2>Bad Luck Index</h2>
-      <div class="sub">Luck, measured incident by incident. By default we show <b>severity</b>: how much misfortune each driver endured, counting every mechanical retirement and not-at-fault collision regardless of grid position. That's why Stroll, Bottas and Alonso rank among the unluckiest: their cars failed again and again, but mostly outside the points, so <b>points</b> barely registers it. Switch lenses to compare. Left of the line is bad luck, right is good.</div>
-    </div></div>
-    <div class="seg bl-lens" id="lensSeg" role="group" aria-label="Measure luck in">
-      <span class="thumb"></span>
-      <button data-lens="points" aria-pressed="false">Points</button>
-      <button data-lens="positions" aria-pressed="false">Positions</button>
-      <button data-lens="severity" aria-pressed="true">Severity</button>
-    </div>
-    <div class="bl-head">
-      <div class="filters" id="blFilters" role="group" aria-label="Filter by incident type">
-        <button class="fchip" data-f="all" aria-pressed="true">All</button>
-        <button class="fchip" data-f="car" aria-pressed="false">Mechanical</button>
-        <button class="fchip" data-f="pit" aria-pressed="false">Pit stops</button>
-        <button class="fchip" data-f="collision" aria-pressed="false">Collisions</button>
-        <button class="fchip" data-f="sc" aria-pressed="false">Safety car</button>
-        <button class="fchip" data-f="strategy" aria-pressed="false">Strategy</button>
-      </div>
-      <div class="seg" id="luckSeg" role="group" aria-label="Sort order">
-        <span class="thumb"></span>
-        <button data-luck="unlucky" aria-pressed="true">Most unlucky</button>
-        <button data-luck="lucky" aria-pressed="false">Luckiest</button>
-      </div>
-    </div>
-    <div class="bl-grid">
-      <div class="blbars" id="blBars"></div>
-      <div class="bl-detail" id="blDetail"></div>
-    </div>
-  </section>
-
   <!-- RACE EXPLORER -->
   <section id="races">
     <div class="shead"><div>
@@ -512,7 +485,17 @@ footer .logo{font-size:18px}
       <span>Show advanced stats (betting-market expected finish)</span>
     </div>
   </section>
+  </div><!-- /tab-badluck -->
 
+  <!-- ===== NEWS AND SOCIALS TAB (placeholder) ===== -->
+  <section class="tabpanel comingsoon" id="tab-news" role="tabpanel" aria-labelledby="tab-btn-news" hidden>
+    <div class="kicker">News and Socials</div>
+    <h2>Coming soon</h2>
+    <p>Latest headlines and social channels will live here.</p>
+  </section>
+
+  <!-- ===== METHODOLOGY TAB ===== -->
+  <div class="tabpanel" id="tab-method" role="tabpanel" aria-labelledby="tab-btn-method" hidden>
   <!-- METHODOLOGY -->
   <section id="method" class="method">
     <div class="shead"><div>
@@ -546,6 +529,7 @@ footer .logo{font-size:18px}
       </div>
     </details>
   </section>
+  </div><!-- /tab-method -->
 </div>
 </main>
 
@@ -583,7 +567,7 @@ const FICON={car:'⚙',pit:'⏱',collision:'✦',sc:'⚑',strategy:'◆'};
 const FLABEL={car:'Mechanical failure',pit:'Slow pit stop',collision:'Collision',sc:'Safety car',strategy:'Team strategy'};
 function track(n,p){try{if(window.gtag)gtag('event',n,p||{});}catch(e){}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900);}
-$('#mRaces').textContent=DATA.meta.races; $('#fSrc').textContent=DATA.meta.source;
+$('#fSrc').textContent=DATA.meta.source;
 
 /* ============ STANDINGS ============ */
 let view='noluck';
@@ -764,23 +748,6 @@ $('#entSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
   $('#consWrap').hidden=entity!=='constructors';
   track('entity_toggle',{entity});});
 
-/* ============ TALKING POINTS ============ */
-const tpEl=$('#tpScroll');
-DATA.talking.forEach(t=>{
-  const who=t.driver?byId[t.driver].name:t.team?DATA.drivers.find(d=>d.team===t.team).teamName:'';
-  const c=document.createElement('button'); c.className='tp'; c.style.setProperty('--tc',t.color);
-  c.innerHTML=`<span class="acc2"></span><span class="k">${t.kicker}</span>
-    <span class="stat num">${t.stat}</span><span class="unit">${t.unit}</span>
-    <span class="who">${who}</span><span class="ln">${t.line}</span>
-    <span class="go">Explore <svg width="12" height="12" viewBox="0 0 14 14"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-  c.addEventListener('click',()=>{track('talking_point',{type:t.type});
-    if(t.driver){location.hash='driver='+t.driver;}
-    else if(t.type==='moment'){location.hash='driver='+t.driver;}
-    else{$('#badluck').scrollIntoView({behavior:RM?'auto':'smooth'});}
-  });
-  tpEl.appendChild(c);
-});
-
 /* ============ BAD LUCK INDEX ============ */
 let luckMode='unlucky', luckFilter='all', luckLens='severity', blSel=null;
 const blBars=$('#blBars'), blDetail=$('#blDetail');
@@ -923,17 +890,24 @@ $('#shX').addEventListener('click',()=>{window.open('https://twitter.com/intent/
 $('#shCopy').addEventListener('click',()=>{navigator.clipboard.writeText(shareUrl).then(()=>toast('Link copied'));track('share_do',{method:'copy'});});
 $('#shDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=$('#shareImg').src;a.download=(modal._d?modal._d.surname.toLowerCase():'f1xps')+'-without-luck.png';a.click();track('share_download',{driver:modal._d?modal._d.id:''});});
 
-/* ============ NAV + DEEP LINKS ============ */
-const secLinks=$$('.secnav a'); const secs=secLinks.map(a=>$(a.getAttribute('href')));
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id='#'+e.target.id;
-  secLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')===id));}});},{rootMargin:'-120px 0px -70% 0px'});
-secs.forEach(s=>s&&io.observe(s));
-secLinks.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:RM?'auto':'smooth'});}));
-function handleHash(){const h=location.hash.slice(1);if(!h)return;const p=new URLSearchParams(h.replace(/&/g,'&'));
-  if(h.startsWith('driver=')){const id=h.split('=')[1];if(byId[id]){$('#standings').scrollIntoView();setTimeout(()=>toggleDriver(id,true),120);}}
-  else if(h.startsWith('race=')){const rnd=+h.split('=')[1];const i=DATA.races.findIndex(r=>r.round===rnd);if(i>=0){setRace(i);$('#races').scrollIntoView();}}
-  else if(h.startsWith('view=')){const v=h.split('=')[1];if(v==='official'||v==='noluck')applyView(v,false);}}
-$('#seasonBtn').addEventListener('click',()=>toast('2026 is the only season available. More coming soon.'));
+/* ============ TABS + DEEP LINKS ============ */
+const tabBtns=$$('.secnav .tab');
+const tabPanels={xps:$('#tab-xps'),badluck:$('#tab-badluck'),news:$('#tab-news'),method:$('#tab-method')};
+function showTab(name){
+  if(!tabPanels[name])name='badluck';
+  tabBtns.forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
+  for(const k in tabPanels){if(tabPanels[k])tabPanels[k].hidden=k!==name;}
+  window.scrollTo({top:0,behavior:'auto'});
+  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');});
+  track('tab_view',{tab:name});
+}
+tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$$('a[href="#method"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showTab('method');}));
+function handleHash(){const h=location.hash.slice(1);if(!h)return;
+  if(h.startsWith('driver=')){const id=h.split('=')[1];if(byId[id]){showTab('badluck');$('#standings').scrollIntoView();setTimeout(()=>toggleDriver(id,true),120);}}
+  else if(h.startsWith('race=')){const rnd=+h.split('=')[1];const i=DATA.races.findIndex(r=>r.round===rnd);if(i>=0){showTab('badluck');setRace(i);$('#races').scrollIntoView();}}
+  else if(h.startsWith('view=')){const v=h.split('=')[1];if(v==='official'||v==='noluck')applyView(v,false);}
+  else if(['xps','badluck','news','method'].includes(h)){showTab(h);}}
 // keyboard: left/right on race explorer when focused
 $('#races').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&raceIdx>0)setRace(raceIdx-1,true);if(e.key==='ArrowRight'&&raceIdx<DATA.races.length-1)setRace(raceIdx+1,true);});
 
