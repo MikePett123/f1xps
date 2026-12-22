@@ -140,7 +140,8 @@ section{padding:30px 0;scroll-margin-top:108px}
 .dname{min-width:0}
 .dname .nm{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dname .nm .fn{color:var(--mut);font-weight:500}
-.dflag{height:12px;width:auto;border-radius:2px;margin-right:7px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(24,26,31,.12)}
+.dflag{height:12px;width:auto;border-radius:2px;margin-left:7px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(24,26,31,.12)}
+.rxrow .rn .dflag{height:10px;margin-left:6px}
 .dname .tm{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
 .dhead{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:var(--tc,#e8e4da);box-shadow:inset 0 0 0 1px rgba(24,26,31,.15)}
 .dhead.noimg{display:none}
@@ -584,7 +585,7 @@ DATA.drivers.forEach(d=>{
       <div class="c-drv">
         <svg class="caret" width="14" height="14" viewBox="0 0 14 14"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <img class="dhead" src="assets/drivers/${d.id}.png" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/drivers/_blank.png'"><span class="code">${d.code}</span>
-        <span class="dname"><span class="nm">${NAT[d.id]?`<img class="dflag" src="https://flagcdn.com/${NAT[d.id]}.svg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="fn">${first} </span>${d.surname}</span><span class="tm"><img class="tlogo" src="assets/teams/${tslug}.png" alt="" loading="lazy" onerror="this.remove()">${d.teamName}</span></span>
+        <span class="dname"><span class="nm"><span class="fn">${first} </span>${d.surname}${NAT[d.id]?`<img class="dflag" src="https://flagcdn.com/${NAT[d.id]}.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="tm"><img class="tlogo" src="assets/teams/${tslug}.png" alt="" loading="lazy" onerror="this.remove()">${d.teamName}</span></span>
       </div>
       <div class="c-act num r">${d.actPts}</div>
       <div class="c-nol num r">${d.estPts}<span class="diff-sub">${diffHtml(d)}</span></div>
@@ -820,7 +821,7 @@ function renderRace(){
   const rows=[...r.classification].filter(c=>c.actFinish!=null).sort((a,b)=>a.actFinish-b.actFinish);
   const head=`<div class="rxhead"><div>Driver</div><div class="r">Grid</div><div class="r">Finish</div><div class="r colrdif">Without luck</div><div class="r">Places</div><div class="r mkt">Market</div></div>`;
   const body=rows.map(c=>{const pd=c.diff;
-    return `<div class="rxrow" style="--tc:${c.color}"><div class="dd"><span class="code">${c.code}</span><span class="rn">${c.surname}</span></div>
+    return `<div class="rxrow" style="--tc:${c.color}"><div class="dd"><span class="code">${c.code}</span><span class="rn">${c.surname}${NAT[c.id]?`<img class="dflag" src="https://flagcdn.com/${NAT[c.id]}.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span></div>
       <div class="r num">${c.grid??'–'}</div><div class="r num">P${c.actFinish}</div>
       <div class="r nolp num">P${c.estFinish}</div>
       <div class="r pd num">${mvArrow(pd)}</div>
