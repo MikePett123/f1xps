@@ -184,6 +184,8 @@ section{padding:30px 0;scroll-margin-top:108px}
 .xsort.on.asc::after{content:"\25B4"}
 
 /* News & Socials: creator carousels */
+.cgroup{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:34px 0 18px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.cgroup:first-child{margin-top:4px}
 .creator{margin:0 0 30px}
 .chead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .cbadge{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#000;flex:0 0 auto}
@@ -1083,12 +1085,31 @@ wireSort('#xrHead',xrSort,renderXpsRace);
    real public post pulled from that account's timeline; nothing is fabricated.
    Add a creator or swap ids freely; embeds load lazily as each row scrolls in. */
 const CREATORS=[
-  {name:'P1 with Matt & Tommy', handle:'MattP1Tommy', color:'#E10600', posts:[
-    '2133548753902846443','2133196112311775291','2132412290200666600','2132196122768912405','2131722545074237795']},
-  {name:'Sky Sports F1', handle:'SkySportsF1', color:'#14A7F0', posts:[
-    '2134940057068777681','2134350270570065940','2134181939414487466','2133644713777381664','2132888723016888471']},
-  {name:'The Race', handle:'wearetherace', color:'#FF5A1F', posts:[
-    '2135309515104948668','2135291862051356764','2135059152053649740','2135032930456186975','2131379357306491162']},
+  {g:'UK creators', name:'P1 with Matt & Tommy', handle:'MattP1Tommy', color:'#E10600', posts:['2133548753902846443','2133196112311775291','2132412290200666600','2132196122768912405','2131722545074237795']},
+  {g:'UK creators', name:'Aldas', handle:'Aldas001', color:'#7C5CFF', posts:['2132405274073854322','2127084853921222739','2124007294564548985','2124006122759586303','1216450326733185025']},
+  {g:'UK creators', name:'FP1Will', handle:'FP1Will', color:'#16A34A', posts:['2134638575295623511','2134022262399582596','2133178072182763596','2132254041476632817','2121232554841997517']},
+  {g:'UK creators', name:'Matt Amys', handle:'mattamys', color:'#0EA5E9', posts:['2128519530624491811','2126780296603500971','2123728813611778447','2119142981315801506','1521082921217667074']},
+  {g:'UK creators', name:'LawVS', handle:'LawVSX', color:'#F59E0B', posts:['2135383219289899354','2135382408857784492','2135303864845049910','2135051278220738784','2091901913704890527']},
+  {g:'UK creators', name:'Marc Priestley', handle:'f1elvis', color:'#EC4899', posts:['2129138243052372153','2057456041881661446','2056783315806425213','2056760506896023666','2031794519448936609']},
+  {g:'UK creators', name:'Cameron', handle:'CxmeronCc', color:'#A855F7', posts:['2135349458015539442','2135010587000148384','2134363140876099692','2134263186694209686','2133970560828813436']},
+  {g:'UK creators', name:'Scott Mansell / Driver61', handle:'scottkmansell', color:'#DC2626', posts:['1977645476519592332','1964695278323474449','1941884081920192935','1929816402652807605','1904472886275932435']},
+  {g:'UK creators', name:'Peter Windsor', handle:'PeterDWindsor', color:'#14B8A6', posts:['2120112875318489471','2093270108244193641','2071869665739993225','2070617445748846873','2070510592129999021']},
+  {g:'Media', name:'Sky Sports F1', handle:'SkySportsF1', color:'#14A7F0', posts:['2134940057068777681','2134350270570065940','2134181939414487466','2133644713777381664','2132888723016888471']},
+  {g:'Media', name:'BBC Sport', handle:'BBCSport', color:'#FACC15', posts:['2135404858186358979','2135401640815644884','2135124163044253920','2135122257269927961','2135121054008037441']},
+  {g:'Media', name:'Autosport', handle:'autosport', color:'#E4002B', posts:['2135048277724897421','2135004303509340556','2134975142346596846','2134939221890883846','2123400452565791081']},
+  {g:'Media', name:'The Race', handle:'wearetherace', color:'#FF5A1F', posts:['2135309515104948668','2135291862051356764','2135059152053649740','2135032930456186975','2131379357306491162']},
+  {g:'Media', name:'PlanetF1', handle:'Planet_F1', color:'#00A3E0', posts:['2135401498209120279','2135390524471116142','2135374603866214798','2135334297854783667','2135296254678651245']},
+  {g:'Teams', name:'Alpine', handle:'AlpineF1Team', color:'#0078C1', posts:['2135374828484149428','2134982233035596158','2134619825385410743','2134306257670742235','2133940361957621882']},
+  {g:'Teams', name:'Aston Martin', handle:'AstonMartinF1', color:'#229971', posts:['2135390973786005518','2135314554188136834','2134997384560021933','2134952774307926048','2134660948233167079']},
+  {g:'Teams', name:'Audi', handle:'audif1_', color:'#BB0A30', posts:['2135352105275732178','2135318902951612717','2135000465654112469','2134944925838192862','2134589330001948972']},
+  {g:'Teams', name:'Cadillac', handle:'Cadillac_F1', color:'#C9A961', posts:['2135118352385560609','2134377586335883679','2134085684889882674','2132865693200892107','2132490002785529899']},
+  {g:'Teams', name:'Ferrari', handle:'ScuderiaFerrari', color:'#E8002D', posts:['2135375414428160012','2135344787083682126','2135329659713691755','2135072819826590004','2135013123774206020']},
+  {g:'Teams', name:'Haas', handle:'HaasF1Team', color:'#D2001E', posts:['2135393675634974894','2135357183772475706','2135323226343391614','2135069060178067574','2135030028278567028']},
+  {g:'Teams', name:'McLaren', handle:'McLarenF1', color:'#FF8000', posts:['2135405307455271421','2135394233502589007','2135389924249481437','2135375073020358764','2135359918698123348']},
+  {g:'Teams', name:'Mercedes', handle:'MercedesAMGF1', color:'#00A19B', posts:['2135375256739107241','2135312477869023434','2135286680009490875','2134982477387051425','2134926467205050553']},
+  {g:'Teams', name:'Racing Bulls', handle:'visacashapprb', color:'#6692FF', posts:['2135374815582093613','2135314572273741989','2135080360929075672','2135027939431604515','2134989274936443268']},
+  {g:'Teams', name:'Red Bull Racing', handle:'redbullracing', color:'#3671C6', posts:['2135359952533229593','2135320305140690955','2135090425862209634','2135088412684103687','2129585665427816758']},
+  {g:'Teams', name:'Williams', handle:'WilliamsRacing', color:'#00A3E0', posts:['2135389909284237469','2135359705686102316','2135337056536862877','2135299305405600243','2135057721284321743']},
 ];
 const X_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 const CHEV_L='<svg viewBox="0 0 16 16"><path d="M10 3l-5 5 5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1100,8 +1121,9 @@ function loadScriptOnce(src){return new Promise(res=>{
 function renderCreators(){
   const el=$('#creators'); if(!el)return;
   el.innerHTML=CREATORS.map((cr,ci)=>{
+    const head=(ci===0||CREATORS[ci-1].g!==cr.g)?`<div class="cgroup">${cr.g}</div>`:'';
     const items=cr.posts.map(id=>`<div class="citem"><div class="load">Loading…</div><blockquote class="twitter-tweet" data-dnt="true" data-conversation="none"><a href="https://x.com/${cr.handle}/status/${id}"></a></blockquote></div>`).join('');
-    return `<div class="creator" style="--tc:${cr.color}">
+    return head+`<div class="creator" style="--tc:${cr.color}">
       <div class="chead">
         <span class="cbadge">${X_SVG}</span>
         <div class="cmeta"><div class="cname">${cr.name}</div><a class="chandle" href="https://x.com/${cr.handle}" target="_blank" rel="noopener noreferrer">@${cr.handle}</a></div>
