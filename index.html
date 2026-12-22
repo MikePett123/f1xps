@@ -163,6 +163,9 @@ section{padding:30px 0;scroll-margin-top:108px}
 
 /* XPS: expected vs actual */
 .thead.xthead,.xrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px 112px;align-items:center}
+#xpsHead,#xpsList .xrow{grid-template-columns:minmax(0,1fr) 78px 78px 80px 86px}
+#xpsHead.pos,#xpsList.pos .xrow{grid-template-columns:minmax(0,1fr) 92px 92px 112px}
+.xpct b{font-size:15px}
 .xrow{padding:12px 14px;border-bottom:1px solid var(--line);transition:background .2s}
 .xrow:last-child{border-bottom:0}
 .xrow:hover{background:var(--hover)}
@@ -213,6 +216,9 @@ section{padding:30px 0;scroll-margin-top:108px}
 .citem .load{padding:46px 0;text-align:center;color:var(--mut);font-size:12.5px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
 @media(max-width:560px){
   .thead.xthead,.xrow{grid-template-columns:minmax(0,1fr) 58px 58px 74px;gap:4px}
+  #xpsHead,#xpsList .xrow{grid-template-columns:minmax(0,1fr) 44px 44px 46px 54px;gap:3px}
+  #xpsHead.pos,#xpsList.pos .xrow{grid-template-columns:minmax(0,1fr) 58px 58px 74px}
+  .xpct b{font-size:12.5px}
   .xcol b{font-size:16px} .xdelta{font-size:16px} .xover{gap:4px}
 }
 
@@ -437,7 +443,8 @@ footer .logo{font-size:18px}
         <div class="xsort" data-sort="driver">Driver</div>
         <div class="r xsort" data-sort="exp">Expected</div>
         <div class="r xsort" data-sort="act">Actual</div>
-        <div class="r xsort" data-sort="over">Over / under</div>
+        <div class="r xsort" data-sort="over">+/&minus;</div>
+        <div class="r xsort" data-sort="pct">%</div>
       </div>
       <div class="list" id="xpsList" role="table" aria-label="Expected versus actual performance"></div>
     </div>
@@ -8843,8 +8850,8 @@ function overCell(d,subHtml){
   const dc=d>0?'pos':d<0?'neg':'zero';
   return `<div class="r xcol"><b class="xdelta ${dc}">${d>0?'+':''}${d}</b>${subHtml||''}</div>`;
 }
-const pctSub=v=>`<span class="xsub">${v==null?DASH:(v>0?'+':'')+v+'%'}</span>`;
 const placesSub=d=>`<span class="xsub">${Math.abs(d)===1?'place':'places'}</span>`;
+function pctCell(v){if(v==null)return `<b class="xdelta zero">${DASH}</b>`;const dc=v>0?'pos':v<0?'neg':'zero';return `<b class="xdelta ${dc}">${v>0?'+':''}${v}%</b>`;}
 function sortX(rows,sort,val){
   rows.sort((a,b)=>{let va=val(a,sort.key),vb=val(b,sort.key);
     const na=(va==null||va===''),nb=(vb==null||vb==='');
@@ -8859,30 +8866,36 @@ function wireSort(sel,sort,render){$(sel).addEventListener('click',e=>{const h=e
   const k=h.dataset.sort;if(sort.key===k)sort.dir*=-1;else{sort.key=k;sort.dir=k==='driver'?1:-1;}render();track('xps_sort',{col:k});});}
 
 function renderXPS(){
-  const el=$('#xpsList'); if(!el||!XPSDATA)return;
+  const el=$('#xpsList'), head=$('#xpsHead'); if(!el||!head||!XPSDATA)return;
   const pos=xpsMode==='positions';
+  head.classList.toggle('pos',pos); el.classList.toggle('pos',pos);
+  head.innerHTML=pos
+    ?`<div class="xsort" data-sort="driver">Driver</div><div class="r xsort" data-sort="exp">XPS pos</div><div class="r xsort" data-sort="act">Actual</div><div class="r xsort" data-sort="over">Places</div>`
+    :`<div class="xsort" data-sort="driver">Driver</div><div class="r xsort" data-sort="exp">Expected</div><div class="r xsort" data-sort="act">Actual</div><div class="r xsort" data-sort="over">+/&minus;</div><div class="r xsort" data-sort="pct">%</div>`;
   const src=(pos?XPSDATA.seasonPosition:XPSDATA.seasonPoints)||[];
   const val=(rec,k)=>k==='driver'?xMeta(rec.driverId).surname.toLowerCase()
     :k==='exp'?(pos?rec.expectedPosition:rec.expectedPoints)
     :k==='act'?(pos?rec.actualPosition:rec.actualPoints)
+    :k==='pct'?rec.pctVsExpected
     :(pos?rec.placesGained:rec.pointsDifference);
   let rows=src.slice();
   if(xpsSort.key)sortX(rows,xpsSort,val);
   markSort('#xpsHead',xpsSort);
   el.innerHTML=rows.map(rec=>{
-    const z=xMeta(rec.driverId); let c1,c2,over,title;
+    const z=xMeta(rec.driverId); let cols,title;
     if(pos){
-      c1=`<div class="r xcol xexp"><b>P${rec.expectedPosition}</b><span class="xsub">${rec.racesCompared} races</span></div>`;
-      c2=`<div class="r xcol"><b>P${rec.actualPosition}</b><span class="xsub">${rec.starts} starts</span></div>`;
-      over=overCell(rec.placesGained,placesSub(rec.placesGained));
+      cols=`<div class="r xcol xexp"><b>P${rec.expectedPosition}</b></div>`
+          +`<div class="r xcol"><b>P${rec.actualPosition}</b></div>`
+          +overCell(rec.placesGained,placesSub(rec.placesGained));
       title=` title="XPS P${rec.expectedPosition} vs actual P${rec.actualPosition} · ${rec.starts} starts, ${rec.racesCompared} races compared"`;
     }else{
-      c1=`<div class="r xcol xexp"><b>${rec.expectedPoints}</b><span class="xsub">${rec.racesCompared} races</span></div>`;
-      c2=`<div class="r xcol"><b>${rec.actualPoints}</b></div>`;
-      over=overCell(rec.pointsDifference,pctSub(rec.pctVsExpected));
+      cols=`<div class="r xcol xexp"><b>${rec.expectedPoints}</b></div>`
+          +`<div class="r xcol"><b>${rec.actualPoints}</b></div>`
+          +overCell(rec.pointsDifference,'')
+          +`<div class="r xcol xpct">${pctCell(rec.pctVsExpected)}</div>`;
       title=` title="${rec.actualPoints} pts vs ${rec.expectedPoints} expected · ${rec.racesCompared} races compared, ${rec.starts} starts"`;
     }
-    return xpsRow(z,c1+c2+over,title);
+    return xpsRow(z,cols,title);
   }).join('');
 }
 
