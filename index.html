@@ -431,12 +431,13 @@ footer .logo{font-size:18px}
     <div class="shead"><div>
       <div class="kicker">Expected vs actual</div>
       <h2>Who beat the odds?</h2>
-      <div class="sub">Every driver's <b>expected result</b>, the points and finishing position implied by the betting market before each Grand Prix, next to what they <b>actually achieved</b>. Green beats the market, red falls short. Expected and actual positions are each ranked across the season, so drivers outside the points still count. The season tables cover drivers with at least 10 Grand Prix starts, comparing matched race rows.</div>
+      <div class="sub">Every driver's <b>expected result</b>, the points and finishing position implied by the betting market before each Grand Prix, next to what they <b>actually achieved</b>. Green beats the market, red falls short. Expected and actual positions are each ranked across the season, so drivers outside the points still count. The season tables cover drivers with at least 10 Grand Prix starts, comparing matched race rows. <b>Cumulative</b> adds up the places each driver gained and lost against the market across the whole season.</div>
     </div></div>
     <div class="seg" id="xpsSeg" role="group" aria-label="Metric" style="margin-bottom:16px">
       <span class="thumb"></span>
       <button data-xps="points" aria-pressed="true">Points</button>
       <button data-xps="positions" aria-pressed="false">Positions</button>
+      <button data-xps="cumulative" aria-pressed="false">Cumulative</button>
     </div>
     <div class="tablewrap">
       <div class="thead xthead" id="xpsHead">
@@ -452,7 +453,7 @@ footer .logo{font-size:18px}
     <div class="shead" style="margin-top:48px"><div>
       <div class="kicker">Race by race</div>
       <h2>Pick a round</h2>
-      <div class="sub">The market's expected result against what actually happened in a single Grand Prix. The Points / Positions toggle above switches this table too.</div>
+      <div class="sub">The market's expected result against what actually happened in a single Grand Prix. The toggle above switches this table between points and positions. Drivers who did not finish keep a classified position, with the reason (DNF, DNS or NC) in brackets.</div>
     </div></div>
     <div class="rx-top">
       <div class="rx-sel">
@@ -8737,6 +8738,7 @@ $('#lensSeg').addEventListener('click',e=>{const b=e.target.closest('button');if
   moveSegThumb('#lensSeg');renderBL();track('badluck_lens',{lens:luckLens});});
 $('#xpsSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   xpsMode=b.dataset.xps;$$('#xpsSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  xpsSort.key='';xrSort.key='';
   moveSegThumb('#xpsSeg');renderXPS();renderXpsRace();track('xps_metric',{metric:xpsMode});});
 
 /* ============ RACE EXPLORER ============ */
@@ -8834,6 +8836,17 @@ const xpsSort={key:'',dir:-1}, xrSort={key:'',dir:-1};   // '' = supplied order
 const DASH='\u2013';
 const codeToDrv={}; DATA.drivers.forEach(d=>{codeToDrv[d.code]=d;});
 const modelRaceByRound={}; DATA.races.forEach(r=>{modelRaceByRound[r.round]=r;});
+/* full official classification (incl. DNF/DNS/NC, ranked by race distance) from
+   the model, to place non-finishers in the race view; matches the handoff's own
+   positions exactly for every finisher. */
+const modelFin={}; DATA.races.forEach(r=>{const mm={};r.classification.forEach(c=>{mm[c.code]=c.actFinish;});modelFin[r.round]=mm;});
+/* cumulative places gained/lost vs the market across the season (sum of each
+   race's places gained; non-finishers carry no value, so they do not count). */
+const cumByCode={};
+XPSDATA.races.forEach(r=>r.drivers.forEach(d=>{if(d.placesGained==null)return;
+  const c=cumByCode[d.driverId]||(cumByCode[d.driverId]={gained:0,lost:0,net:0,races:0});
+  if(d.placesGained>0)c.gained+=d.placesGained; else if(d.placesGained<0)c.lost+=d.placesGained;
+  c.net+=d.placesGained; c.races++;}));
 function xMeta(code){const d=codeToDrv[code];return d?{id:d.id,code:d.code,surname:d.surname,teamName:d.teamName,color:d.color}:{id:'_blank',code:code,surname:code,teamName:'',color:'#888'};}
 
 function xpsRow(z,cols,titleAttr){
@@ -8867,8 +8880,22 @@ function wireSort(sel,sort,render){$(sel).addEventListener('click',e=>{const h=e
 
 function renderXPS(){
   const el=$('#xpsList'), head=$('#xpsHead'); if(!el||!head||!XPSDATA)return;
-  const pos=xpsMode==='positions';
-  head.classList.toggle('pos',pos); el.classList.toggle('pos',pos);
+  const pos=xpsMode==='positions', cum=xpsMode==='cumulative';
+  head.classList.toggle('pos',pos||cum); el.classList.toggle('pos',pos||cum);
+  if(cum){
+    head.innerHTML=`<div class="xsort" data-sort="driver">Driver</div><div class="r xsort" data-sort="exp">Gained</div><div class="r xsort" data-sort="act">Lost</div><div class="r xsort" data-sort="over">Net</div>`;
+    const cval=(rec,k)=>k==='driver'?xMeta(rec.code).surname.toLowerCase():k==='exp'?rec.gained:k==='act'?rec.lost:rec.net;
+    let rows=XPSDATA.seasonPoints.map(r=>({code:r.driverId,...(cumByCode[r.driverId]||{gained:0,lost:0,net:0,races:0})}));
+    if(xpsSort.key)sortX(rows,xpsSort,cval); else rows.sort((a,b)=>b.net-a.net||b.gained-a.gained);
+    markSort('#xpsHead',xpsSort);
+    el.innerHTML=rows.map(rec=>{const z=xMeta(rec.code);
+      const g=`<div class="r xcol"><b class="xdelta ${rec.gained>0?'pos':'zero'}">+${rec.gained}</b></div>`;
+      const l=`<div class="r xcol"><b class="xdelta ${rec.lost<0?'neg':'zero'}">${rec.lost}</b></div>`;
+      const title=` title="Net ${rec.net>0?'+':''}${rec.net} places vs the market over ${rec.races} races (gained ${rec.gained}, lost ${rec.lost})"`;
+      return xpsRow(z,g+l+overCell(rec.net,''),title);
+    }).join('');
+    return;
+  }
   head.innerHTML=pos
     ?`<div class="xsort" data-sort="driver">Driver</div><div class="r xsort" data-sort="exp">XPS pos</div><div class="r xsort" data-sort="act">Actual</div><div class="r xsort" data-sort="over">Places</div>`
     :`<div class="xsort" data-sort="driver">Driver</div><div class="r xsort" data-sort="exp">Expected</div><div class="r xsort" data-sort="act">Actual</div><div class="r xsort" data-sort="over">+/&minus;</div><div class="r xsort" data-sort="pct">%</div>`;
@@ -8905,35 +8932,37 @@ const xrSel=$('#xrSelect');
 XPSDATA.races.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`R${r.round} · ${r.grandPrix}`;xrSel.appendChild(o);});
 function renderXpsRace(){
   const el=$('#xrList'); if(!el)return;
-  const r=XPSDATA.races[xrIdx], pos=xpsMode==='positions', mr=modelRaceByRound[r.round]||{};
+  const r=XPSDATA.races[xrIdx], pos=xpsMode!=='points', mr=modelRaceByRound[r.round]||{}, mf=modelFin[r.round]||{};
   xrSel.value=xrIdx;
   const dt=new Date(r.scheduledStartUtc).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   const stale=r.staleTopTenTrades>0?` · ${r.staleTopTenTrades} top-10 quote${r.staleTopTenTrades!==1?'s':''} stale at cutoff`:'';
   $('#xrRnd').textContent=`Round ${r.round} · ${dt}${stale}`;
   if(mr.cc){$('#xrFlag').src=`https://flagcdn.com/${mr.cc}.svg`; $('#xrFlag').alt=r.grandPrix;}
   $('#xrPrev').disabled=xrIdx===0; $('#xrNext').disabled=xrIdx===XPSDATA.races.length-1;
+  const finOf=d=>d.actualPosition!=null?d.actualPosition:(mf[d.driverId]!=null?mf[d.driverId]:null);
   const val=(d,k)=>k==='driver'?xMeta(d.driverId).surname.toLowerCase()
     :k==='exp'?(pos?d.expectedPosition:d.expectedPoints)
-    :k==='act'?(pos?d.actualPosition:d.actualPoints)
+    :k==='act'?(pos?finOf(d):d.actualPoints)
     :(pos?d.placesGained:d.pointsDifference);
   let rows=r.drivers.slice();
-  if(xrSort.key)sortX(rows,xrSort,val);
+  if(xrSort.key)sortX(rows,xrSort,val); else rows.sort((a,b)=>(finOf(a)==null?99:finOf(a))-(finOf(b)==null?99:finOf(b)));
   markSort('#xrHead',xrSort);
   el.innerHTML=rows.map(d=>{
-    const z=xMeta(d.driverId), fc=(d.expectedPosition!=null||d.expectedPoints!=null);
-    const actPosTxt=d.actualPosition!=null?`P${d.actualPosition}`:(d.actualStatus||DASH);
+    const z=xMeta(d.driverId), fc=(d.expectedPosition!=null||d.expectedPoints!=null), fin=finOf(d), dnf=d.actualPosition==null;
+    const tag=dnf&&d.actualStatus?`<span class="xsub xstat">(${d.actualStatus})</span>`:'';
+    const posTxt=fin!=null?`P${fin}`:DASH;
     let c1,c2,over;
     if(pos){
       c1=`<div class="r xcol xexp"><b>${fc?'P'+d.expectedPosition:DASH}</b></div>`;
-      c2=d.actualPosition!=null?`<div class="r xcol"><b>P${d.actualPosition}</b></div>`:`<div class="r xcol"><b class="xstat">${d.actualStatus||DASH}</b></div>`;
-      over=overCell((fc&&d.actualPosition!=null)?d.placesGained:null,d.placesGained!=null?placesSub(d.placesGained):'');
+      c2=`<div class="r xcol"><b>${posTxt}</b>${tag}</div>`;
+      over=overCell(d.placesGained!=null?d.placesGained:null,d.placesGained!=null?placesSub(d.placesGained):'');
     }else{
       c1=`<div class="r xcol xexp"><b>${fc?d.expectedPoints:DASH}</b>${fc?`<span class="xsub">P${d.expectedPosition??'-'}</span>`:''}</div>`;
-      c2=`<div class="r xcol"><b>${d.actualPoints}</b><span class="xsub${d.actualPosition==null?' xstat':''}">${actPosTxt}</span></div>`;
+      c2=`<div class="r xcol"><b>${d.actualPoints}</b><span class="xsub${dnf?' xstat':''}">${posTxt}${dnf&&d.actualStatus?` (${d.actualStatus})`:''}</span></div>`;
       over=overCell(fc?d.pointsDifference:null,'');
     }
     const fresh=d.forecastStatus==='stale'?' · forecast quote stale':'';
-    const title=` title="${r.grandPrix}: expected ${fc?('P'+(d.expectedPosition??'-')+', '+d.expectedPoints+' pts'):'no forecast'}, actual ${actPosTxt}, ${d.actualPoints} pts${fresh}"`;
+    const title=` title="${r.grandPrix}: expected ${fc?('P'+(d.expectedPosition??'-')+', '+d.expectedPoints+' pts'):'no forecast'}, classified ${posTxt}${dnf&&d.actualStatus?` (${d.actualStatus})`:''}, ${d.actualPoints} pts${fresh}"`;
     return xpsRow(z,c1+c2+over,title);
   }).join('');
 }
