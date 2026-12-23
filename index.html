@@ -374,7 +374,7 @@ section{padding:clamp(32px,4vw,48px) 0;scroll-margin-top:108px}
 .rxi .v{font-weight:700;font-size:15px;margin-top:5px}
 .rxi .d{color:var(--mut);font-size:12.5px;margin-top:3px}
 .rxtable{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
-.rxhead,.rxrow{display:grid;grid-template-columns:minmax(0,1fr) 54px 64px 92px 70px;align-items:center;gap:6px}
+.rxhead,.rxrow{display:grid;grid-template-columns:minmax(0,1fr) 50px 58px 82px 66px 62px;align-items:center;gap:6px}
 .rxhead{background:var(--bg3);padding:10px 14px;font-family:var(--head);font-weight:600;text-transform:uppercase;
   letter-spacing:.07em;font-size:11px;color:var(--mut)}
 .rxhead .r,.rxrow .r{text-align:right}
@@ -384,14 +384,11 @@ section{padding:clamp(32px,4vw,48px) 0;scroll-margin-top:108px}
 .rxrow .dd .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .rxrow .nolp{font-family:var(--head);font-weight:800}
 .rxrow .pd{font-family:var(--head);font-weight:700}
-.adv-toggle{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--mut);font-size:13px}
 .switch{width:38px;height:22px;border-radius:999px;background:var(--bg3);border:1px solid var(--line2);position:relative;transition:.2s}
 .switch[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
 .switch i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
 .switch[aria-pressed=true] i{left:18px}
-.mkt{display:none;font-family:var(--head);font-weight:600;color:var(--mut)}
-.show-adv .rxhead,.show-adv .rxrow{grid-template-columns:minmax(0,1fr) 50px 58px 82px 66px 62px}
-.show-adv .mkt{display:block}
+.mkt{display:block;font-family:var(--head);font-weight:600;color:var(--mut)}
 
 /* ---- methodology ---- */
 .method details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;overflow:hidden}
@@ -499,8 +496,7 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   .rxhead,.rxrow{grid-template-columns:minmax(0,1fr) 40px 46px 64px 52px;font-size:13px;gap:5px}
   .rxrow .dd .code{display:none}
   .rxrow .dd{gap:8px}
-  .show-adv .rxhead,.show-adv .rxrow{grid-template-columns:minmax(0,1fr) 40px 46px 64px 52px}
-  .show-adv .mkt{display:none}
+  .rxhead .mkt,.rxrow .mkt{display:none}
   .thead.rxhead .colrdif{font-size:10px}
 }
 @media(max-width:374px){
@@ -542,7 +538,7 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
     <section class="scoreboard">
       <div class="shead"><div>
         <h2>2026 Performance Score</h2>
-        <div class="sub">Every driver rated out of 100 on how far they beat or missed pre-race expectations across the season, adjusted for the room each had to move. 100 is the grid's biggest overachiever, 0 its biggest underachiever.</div>
+        <div class="sub">Every driver rated out of 100 for their 2026 campaign, blending how far they beat or missed pre-race expectations (adjusted for the room each had to move) with the weight of the points they actually scored. 100 is the grid's strongest season, 0 its weakest.</div>
       </div></div>
       <div class="scorelist" id="perfScore" role="table" aria-label="2026 Performance Score"></div>
     </section>
@@ -633,10 +629,10 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 
   <section class="scoreboard">
     <div class="shead"><div>
-      <h2>2026 Luck Score</h2>
+      <h2>2026 Bad Luck Score</h2>
       <div class="sub">Every driver rated out of 100 on the net championship points luck swung their way across the season. 100 is the grid's unluckiest driver, 0 its luckiest.</div>
     </div></div>
-    <div class="scorelist" id="luckScore" role="table" aria-label="2026 Luck Score"></div>
+    <div class="scorelist" id="luckScore" role="table" aria-label="2026 Bad Luck Score"></div>
   </section>
 
   <!-- BAD LUCK INDEX -->
@@ -739,10 +735,6 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
     </div>
     <div class="rx-ins" id="rxInsights"></div>
     <div class="rxtable" id="rxTable"></div>
-    <div class="adv-toggle">
-      <button class="switch" id="advBtn" aria-pressed="false" aria-label="Show advanced statistics"><i></i></button>
-      <span>Show advanced stats (betting-market expected finish)</span>
-    </div>
   </section>
   </div><!-- /tab-badluck -->
 
@@ -814,7 +806,7 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
       <summary>Where the numbers come from <span class="pm">+</span></summary>
       <div class="mc">
         <p>Finishing positions, grids and points are the season's official classifications. Mechanical and collision retirements come from the classified incident record; slow-pit-stop losses from stop-time deltas; safety-car effects from position changes across each SC window, all measured from the season's own data. <b>Team strategy is the sole exception:</b> it is not measured but drawn from external post-race analysis by outlets including F1.com, Sky, The Race, Autosport, PlanetF1 and Motorsport, included only where coverage was clear, and treated as an editorial layer rather than a measured one.</p>
-        <p>The optional <b>advanced</b> view in the race explorer shows each driver's betting-market expected finish, derived from Betfair Exchange pre-race odds via a 60,000-run simulation, a measure of where the market thought they'd finish, independent of the luck model.</p>
+        <p>The <b>Market</b> column in the race explorer shows each driver's betting-market expected finish, derived from Betfair Exchange pre-race odds via a 60,000-run simulation, a measure of where the market thought they'd finish, independent of the luck model.</p>
       </div>
     </details>
     <details>
@@ -9002,8 +8994,13 @@ function renderScores(){
   const pel=$('#perfScore');
   if(pel){const psrc=(XPSDATA.seasonPoints||[]).filter(r=>r.actualPoints!=null);
     const CEIL=Math.max(1,...psrc.map(r=>r.expectedPoints||0));
-    const perfW=r=>{const raw=r.actualPoints-r.expectedPoints,E=r.expectedPoints,room=raw>0?(CEIL-E):E;return room>0?raw/room:0;};
-    pel.innerHTML=spreadScores(psrc,perfW).sort((a,b)=>b.score-a.score)
+    // room-adjusted over/under vs the betting market...
+    const ov=r=>{const raw=r.actualPoints-r.expectedPoints,E=r.expectedPoints,room=raw>0?(CEIL-E):E;return room>0?raw/room:0;};
+    // ...normalised and blended with the weight of the actual points haul, so a
+    // strong top-car campaign isn't buried just because its market bar was high.
+    const nrm=f=>{const vs=psrc.map(f),mn=Math.min(...vs),rg=(Math.max(...vs)-mn)||1;return r=>(f(r)-mn)/rg;};
+    const nOv=nrm(ov), nAbs=nrm(r=>r.actualPoints), perf=r=>0.7*nOv(r)+0.3*nAbs(r);
+    pel.innerHTML=spreadScores(psrc,perf).sort((a,b)=>b.score-a.score)
       .map((x,i)=>scoreRowHtml(xMeta(x.r.driverId),i,x.score)).join('');}
   const lel=$('#luckScore');
   if(lel)lel.innerHTML=spreadScores(DATA.drivers,d=>-d.lens.points.net).sort((a,b)=>b.score-a.score)
@@ -9035,7 +9032,7 @@ function applyXrEnt(){
 }
 
 /* ============ RACE EXPLORER ============ */
-let raceIdx=DATA.races.length-1, showAdv=false;
+let raceIdx=DATA.races.length-1;
 const rxSel=$('#rxSelect');
 DATA.races.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`R${r.round} · ${r.short}`;rxSel.appendChild(o);});
 function renderRace(){
@@ -9063,8 +9060,6 @@ function setRace(i,fromUser){raceIdx=Math.max(0,Math.min(DATA.races.length-1,i))
 rxSel.addEventListener('change',()=>setRace(+rxSel.value,true));
 $('#rxPrev').addEventListener('click',()=>setRace(raceIdx-1,true));
 $('#rxNext').addEventListener('click',()=>setRace(raceIdx+1,true));
-$('#advBtn').addEventListener('click',()=>{showAdv=!showAdv;$('#advBtn').setAttribute('aria-pressed',showAdv);
-  $('#races').classList.toggle('show-adv',showAdv);track('advanced_toggle',{on:showAdv});});
 
 /* ============ SHARE ============ */
 const modal=$('#shareModal'); let shareUrl='';
