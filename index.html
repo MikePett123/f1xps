@@ -103,8 +103,9 @@ section{padding:30px 0;scroll-margin-top:108px}
 .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .shead h2{font-size:clamp(28px,4.2vw,34px);font-weight:700;letter-spacing:-.3px;margin-top:6px;line-height:1.1}
 .shead .sub{color:var(--mut);font-size:14px;max-width:52ch;margin-top:4px}
-/* XPS tab intros use the full content width on desktop instead of a half-page column */
-@media(min-width:721px){#tab-xps .shead>div{flex:1 1 100%}#tab-xps .shead .sub{max-width:none}#tab-xps .hero h1{max-width:none}#tab-xps .hero p{max-width:none}}
+/* Section intros use the full content width on desktop across every tab; the
+   :only-child guard leaves two-part headers (text + a toggle) laid out as-is. */
+@media(min-width:721px){.shead>div:only-child{flex:1 1 100%}.shead .sub{max-width:none}#tab-xps .hero h1{max-width:none}#tab-xps .hero p{max-width:none}}
 
 /* ---- segmented toggle ---- */
 .seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;padding:4px;
@@ -372,6 +373,18 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 .feednote{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px;color:var(--mut);font-size:13.5px;margin:4px 0 8px}
 .feednote span{max-width:62ch}
 .feednote[hidden]{display:none}
+/* ---- YouTube player (featured + list) ---- */
+.yt-grid{display:grid;grid-template-columns:1fr 340px;gap:16px;margin:4px 0 40px}
+.yt-grid[hidden]{display:none}
+.yt-main{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000;border:1px solid var(--line2)}
+.yt-main iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-list{display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding-right:2px}
+.yt-item{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,background .15s}
+.yt-item:hover{border-color:var(--line2);background:var(--card)}
+.yt-thumb{position:relative;flex:0 0 auto;width:124px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000}
+.yt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.yt-ititle{font-size:12.5px;line-height:1.35;font-weight:600;color:var(--txt);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:720px){.yt-grid{grid-template-columns:1fr}.yt-list{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}.yt-item{flex:0 0 220px}.yt-thumb{width:96px}}
 
 /* ---- cookie consent ---- */
 .cookie{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--bg2);border-top:1px solid var(--line2);box-shadow:0 -8px 30px rgba(24,26,31,.1)}
@@ -470,7 +483,6 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
       <p>Discover how performative your driver was when we drill into the data across the season.</p>
     </section>
     <div class="shead"><div>
-      <div class="kicker">Expected Points (XPs)</div>
       <h2>Who beat their expected result?</h2>
       <div class="sub">Every driver's and team's expected points by analysing pre-race expectation versus what they achieved in each race. The data is split into three areas - points (XPS), positions and cumulative (positions gained per race across the whole season). Cumulative has a weighted toggle, which factors in that cars at the front have less positions to gain, with cars at the back the reverse effect.</div>
     </div></div>
@@ -504,7 +516,6 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
     </div>
 
     <div class="shead" style="margin-top:48px"><div>
-      <div class="kicker">Expected Points (XPs)</div>
       <h2>Race by Race</h2>
       <div class="sub">Each driver's and team's expected points against by analysing pre-race expectation versus what they achieved in that specific race.</div>
     </div></div>
@@ -555,7 +566,6 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <!-- BAD LUCK INDEX -->
   <section id="badluck">
     <div class="shead"><div>
-      <div class="kicker">The ledger</div>
       <h2>Bad Luck Index</h2>
       <div class="sub">Luck, measured incident by incident. By default we show <b>severity</b>: how much misfortune each driver endured, counting every mechanical retirement and not-at-fault collision regardless of grid position. That's why Stroll, Bottas and Alonso rank among the unluckiest: their cars failed again and again, but mostly outside the points, so <b>points</b> barely registers it. Switch lenses to compare. Left of the line is bad luck, right is good.</div>
     </div></div>
@@ -590,7 +600,6 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <section id="standings">
     <div class="shead">
       <div>
-        <div class="kicker">The championship</div>
         <h2>What would the standings look like without luck?</h2>
         <div class="sub">Tap any driver to see where their points were won and lost. Switch views to watch the order change.</div>
       </div>
@@ -630,7 +639,6 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <!-- RACE EXPLORER -->
   <section id="races">
     <div class="shead"><div>
-      <div class="kicker">Race by race</div>
       <h2>The race explorer</h2>
       <div class="sub">Pick any round to see who luck helped and hurt that weekend.</div>
     </div></div>
@@ -660,9 +668,20 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <!-- ===== NEWS AND SOCIALS TAB ===== -->
   <section class="tabpanel" id="tab-news" role="tabpanel" aria-labelledby="tab-btn-news" hidden>
     <div class="shead"><div>
-      <div class="kicker">News and Socials</div>
+      <h2>Latest from Formula 1</h2>
+      <div class="sub">The official Formula 1 YouTube channel's newest videos, playable right here.</div>
+    </div></div>
+    <div id="ytConsent" class="feednote" hidden>
+      <span>The video player is off because embedded media isn't allowed. Enable it to watch Formula 1's latest uploads here.</span>
+      <button class="btn pri" id="ytEnable">Enable embedded media</button>
+    </div>
+    <div class="yt-grid" id="ytGrid" hidden>
+      <div class="yt-main" id="ytMain"></div>
+      <div class="yt-list" id="ytList"></div>
+    </div>
+    <div class="shead" style="margin-top:48px"><div>
       <h2>The feed</h2>
-      <div class="sub">The Formula 1 accounts worth following, each with their latest posts. Scroll a row to flick through, and watch or read any post right here. Embedded live from X.</div>
+      <div class="sub">The Formula 1 accounts worth following, each with their latest posts. Scroll a row to flick through, and watch or read any post right here.</div>
     </div></div>
     <div class="seg" id="socFilter" role="group" aria-label="Filter by category">
       <span class="thumb"></span>
@@ -683,7 +702,6 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <!-- METHODOLOGY -->
   <section id="method" class="method">
     <div class="shead"><div>
-      <div class="kicker">Under the hood</div>
       <h2>Methodology &amp; data</h2>
     </div></div>
     <details>
@@ -9324,11 +9342,35 @@ let socG='all';
 function applySocFilter(){
   $$('#creators [data-g]').forEach(n=>{n.style.display=(socG==='all'||n.dataset.g===socG)?'':'none';});
 }
-function maybeLoadFeed(){ const c=ckGet()||{}; const n=$('#feedConsent');
-  if(c.media){ if(n)n.hidden=true; lazyCarousels(); }
-  else { if(n)n.hidden=false; } }
+/* ---- YouTube: featured player + list of the channel's other latest videos ---- */
+const YT=[
+  {id:'ibQvoJZsPYo',title:'Every Opening Lap Of The 2026 F1 Season!'},
+  {id:'lMZk4Clv6RU',title:'The Story Of The 2026 F2 Season!'},
+  {id:'-lhC55rjgf8',title:'EVERY Sprint Highlight Of The 2026 Season'},
+  {id:'EgJy-s1D194',title:'The Top Overtakes Of The 2026 F2 Season!'},
+  {id:'eFeqpSTpNCA',title:'The Best Moves Of The 2026 F3 Season!'},
+  {id:'1_QDZU_scos',title:'The Most Dramatic Moments Of The 2026 F1 Season'}
+];
+let ytRendered=false, ytCur=0;
+function ytEsc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function loadYtMain(i,autoplay){ const v=YT[i]; if(!v)return;
+  $('#ytMain').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0${autoplay?'&autoplay=1':''}" title="${ytEsc(v.title)}" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen loading="lazy"></iframe>`; }
+function renderYtList(){
+  $('#ytList').innerHTML=YT.map((v,i)=>({v,i})).filter(x=>x.i!==ytCur).map(({v,i})=>
+    `<button class="yt-item" data-i="${i}"><span class="yt-thumb"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy"></span><span class="yt-ititle">${ytEsc(v.title)}</span></button>`).join(''); }
+function selectYt(i,autoplay){ ytCur=i; loadYtMain(i,autoplay); renderYtList(); syncYtHeight(); }
+function syncYtHeight(){ const m=$('#ytMain'), l=$('#ytList'); if(!m||!l)return;
+  if(window.innerWidth<=720||m.offsetParent===null){ l.style.maxHeight=''; return; }
+  l.style.maxHeight=m.offsetHeight+'px'; }
+function renderYouTube(){ if(ytRendered)return; ytRendered=true;
+  $('#ytList').addEventListener('click',e=>{const b=e.target.closest('.yt-item');if(!b)return;selectYt(+b.dataset.i,true);track('yt_select',{i:+b.dataset.i});});
+  selectYt(0,false); }
+function maybeLoadFeed(){ const c=ckGet()||{}; const n=$('#feedConsent'), yn=$('#ytConsent'), yg=$('#ytGrid');
+  if(c.media){ if(n)n.hidden=true; if(yn)yn.hidden=true; if(yg)yg.hidden=false; renderYouTube(); requestAnimationFrame(syncYtHeight); lazyCarousels(); }
+  else { if(n)n.hidden=false; if(yn)yn.hidden=false; if(yg)yg.hidden=true; } }
 function initSocials(){ if(socInit)return; socInit=true; renderCreators(); applySocFilter(); maybeLoadFeed(); }
 const fe=$('#feedEnable'); if(fe)fe.addEventListener('click',()=>{const c=ckGet()||{};ckSet({media:true,analytics:c.analytics});track('consent_feed_enable');});
+const yfe=$('#ytEnable'); if(yfe)yfe.addEventListener('click',()=>{const c=ckGet()||{};ckSet({media:true,analytics:c.analytics});track('consent_yt_enable');});
 document.addEventListener('click',e=>{const b=e.target.closest('#socFilter button');if(!b)return;
   socG=b.dataset.g; $$('#socFilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   moveSegThumb('#socFilter'); applySocFilter(); track('socials_filter',{group:socG});});
@@ -9342,7 +9384,7 @@ function showTab(name){
   for(const k in tabPanels){if(tabPanels[k])tabPanels[k].hidden=k!==name;}
   window.scrollTo({top:0,behavior:'auto'});
   if(name==='news')initSocials();
-  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');});
+  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');if(name==='news')syncYtHeight();});
   track('tab_view',{tab:name});
 }
 tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -9384,7 +9426,7 @@ function initCookieBanner(){
   if(!ckGet())open();   // first visit: no choice stored yet
 }
 window.addEventListener('hashchange',handleHash);
-window.addEventListener('resize',()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#cumSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');});
+window.addEventListener('resize',()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#cumSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');syncYtHeight();});
 if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init);
 document.fonts&&document.fonts.ready.then(()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');});
 </script>
