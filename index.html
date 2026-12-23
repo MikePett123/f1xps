@@ -93,8 +93,8 @@ footer .logoimg{height:22px}
 .comingsoon p{color:var(--mut);margin:10px auto 0;font-size:15px;max-width:44ch}
 
 /* ---- hero ---- */
-.hero{padding:clamp(24px,4vw,40px) 0 8px}
-.hero h1{font-size:clamp(36px,6vw,56px);font-weight:700;letter-spacing:-.5px;max-width:15ch;line-height:1.0}
+.hero{padding:clamp(28px,4.5vw,44px) 0 clamp(18px,2.6vw,26px)}
+.hero h1{font-size:clamp(36px,6vw,56px);font-weight:700;letter-spacing:-.5px;max-width:15ch;line-height:1.07}
 .hero h1 em{font-style:normal;color:var(--accent-text)}
 .hero p{color:var(--mut);max-width:60ch;margin:13px 0 0;font-size:clamp(15px,2.2vw,16px)}
 
@@ -103,9 +103,10 @@ section{padding:30px 0;scroll-margin-top:108px}
 .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .shead h2{font-size:clamp(28px,4.2vw,34px);font-weight:700;letter-spacing:-.3px;margin-top:6px;line-height:1.1}
 .shead .sub{color:var(--mut);font-size:14px;max-width:52ch;margin-top:4px}
-/* Section intros use the full content width on desktop across every tab; the
-   :only-child guard leaves two-part headers (text + a toggle) laid out as-is. */
-@media(min-width:721px){.shead>div:only-child{flex:1 1 100%}.shead .sub{max-width:none}#tab-xps .hero h1{max-width:none}#tab-xps .hero p{max-width:none}}
+/* On desktop, section headings span the full content width (across every tab;
+   the :only-child guard leaves two-part headers laid out as-is), while the
+   body/intro text keeps a wide but readable measure rather than running edge to edge. */
+@media(min-width:721px){.shead>div:only-child{flex:1 1 100%}.shead .sub{max-width:90ch}#tab-xps .hero h1{max-width:none}#tab-xps .hero p{max-width:76ch}}
 
 /* ---- segmented toggle ---- */
 .seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;padding:4px;
