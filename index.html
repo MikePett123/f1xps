@@ -104,6 +104,8 @@ section{padding:30px 0;scroll-margin-top:108px}
 .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .shead h2{font-size:clamp(28px,4.2vw,34px);font-weight:700;letter-spacing:-.3px;margin-top:6px;line-height:1.1}
 .shead .sub{color:var(--mut);font-size:14px;max-width:52ch;margin-top:4px}
+/* XPS tab intros use the full content width on desktop instead of a half-page column */
+@media(min-width:721px){#tab-xps .shead>div{flex:1 1 100%}#tab-xps .shead .sub{max-width:none}}
 
 /* ---- segmented toggle ---- */
 .seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;padding:4px;
@@ -358,8 +360,13 @@ section{padding:30px 0;scroll-margin-top:108px}
 
 /* ---- footer ---- */
 footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 48px;color:var(--mut);font-size:13px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 footer .logo{font-size:18px}
+footer .ftxt{display:flex;flex-direction:column;gap:7px;line-height:1.55}
+footer .ftxt p{margin:0}
+footer .ftagline{color:var(--txt);font-weight:600;font-size:15px}
+footer .ftxt a{color:var(--mut);text-decoration:underline}
+footer .fcopy{margin-top:4px;opacity:.85}
 
 /* ---- share modal ---- */
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;
@@ -436,9 +443,9 @@ footer .logo{font-size:18px}
   <!-- ===== XPS TAB ===== -->
   <section class="tabpanel" id="tab-xps" role="tabpanel" aria-labelledby="tab-btn-xps">
     <div class="shead"><div>
-      <div class="kicker">Expected vs actual</div>
-      <h2>Who beat the odds?</h2>
-      <div class="sub">Every driver's <b>expected result</b>, the points and finishing position implied by the betting market before each Grand Prix, next to what they <b>actually achieved</b>. Green beats the market, red falls short. Expected and actual positions are each ranked across the season, so drivers outside the points still count. The season tables cover drivers with at least 10 Grand Prix starts, comparing matched race rows. <b>Cumulative</b> adds up the places each driver gained and lost against the market across the whole season.</div>
+      <div class="kicker">Expected Points (XPs)</div>
+      <h2>Who beat their expected result?</h2>
+      <div class="sub">Every driver's and team's expected points by analysing pre-race expectation versus what they achieved in each race. The data is split into three areas - points (XPS), positions and cumulative (positions gained per race across the whole season). Cumulative has a weighted toggle, which factors in that cars at the front have less positions to gain, with cars at the back the reverse effect.</div>
     </div></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px">
     <div class="seg" id="xpsEntSeg" role="group" aria-label="Entity">
@@ -470,9 +477,9 @@ footer .logo{font-size:18px}
     </div>
 
     <div class="shead" style="margin-top:48px"><div>
-      <div class="kicker">Race by race</div>
-      <h2>Pick a round</h2>
-      <div class="sub">The market's expected result against what actually happened in a single Grand Prix. The toggle above switches this table between points and positions. Drivers who did not finish keep a classified position, with the reason (DNF, DNS or NC) in brackets.</div>
+      <div class="kicker">Expected Points (XPs)</div>
+      <h2>Race by Race</h2>
+      <div class="sub">Each driver's and team's expected points against by analysing pre-race expectation versus what they achieved in that specific race.</div>
     </div></div>
     <div class="rx-top">
       <div class="rx-sel">
@@ -669,8 +676,15 @@ footer .logo{font-size:18px}
 
 <footer><div class="wrap">
   <div class="logo"><img class="logoimg" src="assets/logo-light.png" alt="f1XPs"></div>
-  <div>An independent 2026 Formula 1 luck study · <span id="fSrc">Betfair odds + classified race incidents</span></div>
-  <div><a href="#method" style="color:var(--mut);text-decoration:underline">Methodology</a></div>
+  <div class="ftxt">
+    <p class="ftagline">Measuring the gap between fast and fortunate.</p>
+    <p>Independent 2026 Formula 1 analysis site. <a href="#method">Methodology</a></p>
+    <p>Not affiliated with, endorsed by, or associated with Formula 1, the FIA, or any team. F1, Formula 1, and all team names and marks belong to their respective owners.</p>
+    <p>Incident classifications are the author's own interpretation, provided as-is with no guarantee of accuracy or completeness.</p>
+    <p>Embedded media is hosted by and subject to the terms of the respective platforms. All rights remain with the content owners.</p>
+    <p>Driver caricatures and helmet graphics are original illustrations created for this site.</p>
+    <p class="fcopy">© 2026 f1xps.com. All rights reserved.</p>
+  </div>
 </div></footer>
 
 <!-- SHARE MODAL -->
@@ -8517,7 +8531,6 @@ const FLABEL={car:'Mechanical failure',pit:'Slow pit stop',collision:'Collision'
 const NAT={antonelli:'it',max_verstappen:'nl',russell:'gb',norris:'gb',leclerc:'mc',hamilton:'gb',piastri:'au',hadjar:'fr',gasly:'fr',lawson:'nz',arvid_lindblad:'gb',hulkenberg:'de',colapinto:'ar',bearman:'gb',bortoleto:'br',ocon:'fr',albon:'th',sainz:'es',alonso:'es',tsunoda:'jp',bottas:'fi',stroll:'ca',rafael_camara:'br',ryo_hirakawa:'jp',perez:'mx'};
 function track(n,p){try{if(window.gtag)gtag('event',n,p||{});}catch(e){}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900);}
-$('#fSrc').textContent=DATA.meta.source;
 
 /* ============ STANDINGS ============ */
 let view='noluck';
@@ -9037,8 +9050,7 @@ function renderXpsRace(){
   const r=XPSDATA.races[xrIdx], pos=xpsMode!=='points', mr=modelRaceByRound[r.round]||{}, mf=modelFin[r.round]||{};
   xrSel.value=xrIdx;
   const dt=new Date(r.scheduledStartUtc).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  const stale=r.staleTopTenTrades>0?` · ${r.staleTopTenTrades} top-10 quote${r.staleTopTenTrades!==1?'s':''} stale at cutoff`:'';
-  $('#xrRnd').textContent=`Round ${r.round} · ${dt}${stale}`;
+  $('#xrRnd').textContent=`Round ${r.round} · ${dt}`;
   if(mr.cc){$('#xrFlag').src=`https://flagcdn.com/${mr.cc}.svg`; $('#xrFlag').alt=r.grandPrix;}
   $('#xrPrev').disabled=xrIdx===0; $('#xrNext').disabled=xrIdx===XPSDATA.races.length-1;
   const finOf=d=>d.actualPosition!=null?d.actualPosition:(mf[d.driverId]!=null?mf[d.driverId]:null);
@@ -9065,8 +9077,7 @@ function renderXpsRace(){
       c2=`<div class="r xcol"><b>${d.actualPoints}</b><span class="xsub${dnf?' xstat':''}">${posTxt}${dnf&&d.actualStatus?` (${d.actualStatus})`:''}</span></div>`;
       over=overCell(fc?d.pointsDifference:null,'');
     }
-    const fresh=d.forecastStatus==='stale'?' · forecast quote stale':'';
-    const title=` title="${r.grandPrix}: expected ${fc?('P'+(d.expectedPosition??'-')+', '+d.expectedPoints+' pts'):'no forecast'}, classified ${posTxt}${dnf&&d.actualStatus?` (${d.actualStatus})`:''}, ${d.actualPoints} pts${fresh}"`;
+    const title=` title="${r.grandPrix}: expected ${fc?('P'+(d.expectedPosition??'-')+', '+d.expectedPoints+' pts'):'no forecast'}, classified ${posTxt}${dnf&&d.actualStatus?` (${d.actualStatus})`:''}, ${d.actualPoints} pts"`;
     return xpsRow(z,c1+c2+over,title);
   }).join('');
 }
