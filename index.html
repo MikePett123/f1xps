@@ -30,8 +30,7 @@
 <link rel="dns-prefetch" href="https://pbs.twimg.com">
 <link rel="dns-prefetch" href="https://abs.twimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VCHPM5ZJSG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-VCHPM5ZJSG');</script>
+<!-- Analytics (Google) loads only after the visitor consents; see loadAnalytics() -->
 <style>
 :root{
   --bg:#F7F5F0; --bg2:#FFFFFF; --bg3:#F1EEE7; --card:#FFFFFF;
@@ -152,7 +151,7 @@ section{padding:30px 0;scroll-margin-top:108px}
 .dflag{height:12px;width:auto;border-radius:2px;margin-left:7px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(24,26,31,.12)}
 .rxrow .rn .dflag{height:10px;margin-left:6px}
 .dname .tm{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
-.dhead{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:var(--tc,#e8e4da);box-shadow:inset 0 0 0 1px rgba(24,26,31,.15)}
+.dhead{width:32px;height:32px;border-radius:50%;object-fit:contain;flex:0 0 auto;background:#fff;box-sizing:border-box;padding:2px;box-shadow:inset 0 0 0 1px rgba(24,26,31,.15)}
 .dhead.noimg{display:none}
 .tlogo{height:14px;width:14px;object-fit:contain;flex:0 0 auto;margin-right:5px;opacity:.95}
 .entityrow{margin:0 0 14px}
@@ -367,6 +366,30 @@ footer .ftxt p{margin:0}
 footer .ftagline{color:var(--txt);font-weight:600;font-size:15px}
 footer .ftxt a{color:var(--mut);text-decoration:underline}
 footer .fcopy{margin-top:4px;opacity:.85}
+footer .fcopy a{color:var(--mut);text-decoration:underline}
+
+/* ---- feed consent notice ---- */
+.feednote{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px;color:var(--mut);font-size:13.5px;margin:4px 0 8px}
+.feednote span{max-width:62ch}
+.feednote[hidden]{display:none}
+
+/* ---- cookie consent ---- */
+.cookie{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--bg2);border-top:1px solid var(--line2);box-shadow:0 -8px 30px rgba(24,26,31,.1)}
+.cookie[hidden]{display:none}
+.ck-in{max-width:var(--maxw);margin:0 auto;padding:18px clamp(16px,4vw,32px);display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.ck-body{flex:1 1 420px;min-width:0}
+.ck-body h4{font-family:var(--head);font-weight:700;font-size:17px;margin:0 0 6px}
+.ck-body p{color:var(--mut);font-size:13.5px;margin:0;max-width:78ch;line-height:1.5}
+.ck-opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ck-opts[hidden]{display:none}
+.btn[hidden]{display:none}
+.ck-opt{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.ck-opt span{display:flex;flex-direction:column;gap:1px}
+.ck-opt b{font-size:13.5px;color:var(--txt)}
+.ck-opt small{font-size:11.5px;color:var(--mut)}
+.ck-opt input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}
+.ck-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:0 0 auto}
+@media(max-width:620px){.ck-in{flex-direction:column;gap:14px}.ck-btns{width:100%}.ck-btns .btn{flex:1 1 auto;justify-content:center}}
 
 /* ---- share modal ---- */
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;
@@ -442,6 +465,10 @@ footer .fcopy{margin-top:4px;opacity:.85}
 
   <!-- ===== XPS TAB ===== -->
   <section class="tabpanel" id="tab-xps" role="tabpanel" aria-labelledby="tab-btn-xps">
+    <section class="hero">
+      <h1>How did your driver perform against <em>expectation</em>?</h1>
+      <p>Discover how performative your driver was when we drill into the data across the season.</p>
+    </section>
     <div class="shead"><div>
       <div class="kicker">Expected Points (XPs)</div>
       <h2>Who beat their expected result?</h2>
@@ -481,6 +508,18 @@ footer .fcopy{margin-top:4px;opacity:.85}
       <h2>Race by Race</h2>
       <div class="sub">Each driver's and team's expected points against by analysing pre-race expectation versus what they achieved in that specific race.</div>
     </div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px">
+      <div class="seg" id="xrEntSeg" role="group" aria-label="Race entity">
+        <span class="thumb"></span>
+        <button data-xrent="drivers" aria-pressed="true">Drivers</button>
+        <button data-xrent="constructors" aria-pressed="false">Constructors</button>
+      </div>
+      <div class="seg" id="xrSeg" role="group" aria-label="Race metric">
+        <span class="thumb"></span>
+        <button data-xr="points" aria-pressed="true">Points</button>
+        <button data-xr="positions" aria-pressed="false">Positions</button>
+      </div>
+    </div>
     <div class="rx-top">
       <div class="rx-sel">
         <img id="xrFlag" alt="" src="" referrerpolicy="no-referrer">
@@ -632,6 +671,10 @@ footer .fcopy{margin-top:4px;opacity:.85}
       <button data-g="Teams" aria-pressed="false">Teams</button>
       <button data-g="Creators" aria-pressed="false">Creators</button>
     </div>
+    <div id="feedConsent" class="feednote" hidden>
+      <span>Embedded posts are off because embedded media isn't allowed. Enable it to load the live X posts in this feed.</span>
+      <button class="btn pri" id="feedEnable">Enable embedded media</button>
+    </div>
     <div id="creators"></div>
   </section>
 
@@ -683,9 +726,30 @@ footer .fcopy{margin-top:4px;opacity:.85}
     <p>Incident classifications are the author's own interpretation, provided as-is with no guarantee of accuracy or completeness.</p>
     <p>Embedded media is hosted by and subject to the terms of the respective platforms. All rights remain with the content owners.</p>
     <p>Driver caricatures and helmet graphics are original illustrations created for this site.</p>
-    <p class="fcopy">© 2026 f1xps.com. All rights reserved.</p>
+    <p class="fcopy">© 2026 f1xps.com. All rights reserved. <a href="#" id="cookieSettings">Cookie settings</a></p>
   </div>
 </div></footer>
+
+<!-- COOKIE CONSENT -->
+<div class="cookie" id="cookieBar" role="dialog" aria-label="Cookies on f1xps" aria-modal="false" hidden>
+  <div class="ck-in">
+    <div class="ck-body">
+      <h4>Cookies on f1xps</h4>
+      <p>We use essential cookies to make the site work. With your consent we also load embedded media (YouTube, X) and analytics, which set their own cookies. You can accept all, reject the non-essential ones, or choose which to allow.</p>
+      <div class="ck-opts" id="ckOpts" hidden>
+        <label class="ck-opt"><span><b>Essential</b><small>Required for the site to work. Always on.</small></span><input type="checkbox" checked disabled></label>
+        <label class="ck-opt"><span><b>Embedded media</b><small>YouTube and X posts in the feed.</small></span><input type="checkbox" id="ckMedia"></label>
+        <label class="ck-opt"><span><b>Analytics</b><small>Anonymous usage statistics.</small></span><input type="checkbox" id="ckAnalytics"></label>
+      </div>
+    </div>
+    <div class="ck-btns">
+      <button class="btn pri" id="ckAccept">Accept all</button>
+      <button class="btn" id="ckReject">Reject non-essential</button>
+      <button class="btn" id="ckChoose">Choose</button>
+      <button class="btn pri" id="ckSave" hidden>Save choices</button>
+    </div>
+  </div>
+</div>
 
 <!-- SHARE MODAL -->
 <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-label="Share">
@@ -8532,6 +8596,22 @@ const NAT={antonelli:'it',max_verstappen:'nl',russell:'gb',norris:'gb',leclerc:'
 function track(n,p){try{if(window.gtag)gtag('event',n,p||{});}catch(e){}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900);}
 
+/* ===== COOKIE CONSENT =====
+   Nothing non-essential runs until the visitor chooses. Analytics (Google) and
+   embedded media (X / YouTube) each load only when their category is allowed, so
+   no third-party cookie is set before consent. The choice is stored locally and
+   can be changed any time via the footer's "Cookie settings" link. */
+const CKEY='f1xps_consent_v1';
+function ckGet(){try{return JSON.parse(localStorage.getItem(CKEY));}catch(e){return null;}}
+function ckSet(o){try{localStorage.setItem(CKEY,JSON.stringify({media:!!o.media,analytics:!!o.analytics,ts:Date.now()}));}catch(e){}ckApply();}
+let gaLoaded=false;
+function loadAnalytics(){ if(gaLoaded)return; gaLoaded=true;
+  window.dataLayer=window.dataLayer||[]; window.gtag=function(){dataLayer.push(arguments);};
+  gtag('js',new Date()); gtag('config','G-VCHPM5ZJSG',{anonymize_ip:true});
+  const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id=G-VCHPM5ZJSG'; document.head.appendChild(s);
+}
+function ckApply(){ const c=ckGet()||{}; if(c.analytics)loadAnalytics(); if(typeof socInit!=='undefined'&&socInit)maybeLoadFeed(); }
+
 /* ============ STANDINGS ============ */
 let view='noluck';
 const listEl=$('#standList');
@@ -8549,8 +8629,8 @@ DATA.drivers.forEach(d=>{
       <div class="c-pos"><span class="posn num">${d.estPos}</span><span class="mvwrap">${moveHtml(d)}</span></div>
       <div class="c-drv">
         <svg class="caret" width="14" height="14" viewBox="0 0 14 14"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <img class="dhead" src="assets/drivers/${d.id}.png" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/drivers/_blank.png'"><span class="code">${d.code}</span>
-        <span class="dname"><span class="nm"><span class="fn">${first} </span>${d.surname}${NAT[d.id]?`<img class="dflag" src="https://flagcdn.com/${NAT[d.id]}.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="tm"><img class="tlogo" src="assets/teams/${tslug}.png" alt="" loading="lazy" onerror="this.remove()">${d.teamName}</span></span>
+        <img class="dhead" src="assets/helmets/${(d.code||'').toLowerCase()}.svg" alt="" loading="lazy" onerror="this.classList.add('noimg')"><span class="code">${d.code}</span>
+        <span class="dname"><span class="nm"><span class="fn">${first} </span>${d.surname}${NAT[d.id]?`<img class="dflag" src="https://flagcdn.com/${NAT[d.id]}.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="tm">${d.teamName}</span></span>
       </div>
       <div class="c-act num r">${d.actPts}</div>
       <div class="c-nol num r">${d.estPts}<span class="diff-sub">${diffHtml(d)}</span></div>
@@ -8677,7 +8757,6 @@ CONS.forEach(c=>{
       <div class="c-pos"><span class="posn num">${c.estPos}</span><span class="mvwrap">${mvArrow(c.posMove)}</span></div>
       <div class="c-drv">
         <svg class="caret" width="14" height="14" viewBox="0 0 14 14"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <img class="clogo" src="assets/teams/${c.slug}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
         <span class="dname"><span class="nm">${c.teamName}</span></span>
       </div>
       <div class="c-act num r">${c.actPts}</div>
@@ -8778,6 +8857,12 @@ $('#cumSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#xpsEntSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   xpsEnt=b.dataset.ent;$$('#xpsEntSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   xpsSort.key='';moveSegThumb('#xpsEntSeg');renderXPS();track('xps_entity',{entity:xpsEnt});});
+$('#xrSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  xrMode=b.dataset.xr;$$('#xrSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  xrSort.key='';moveSegThumb('#xrSeg');renderXpsRace();track('xps_race_metric',{metric:xrMode});});
+$('#xrEntSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  xrEnt=b.dataset.xrent;$$('#xrEntSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  xrSort.key='';moveSegThumb('#xrEntSeg');renderXpsRace();track('xps_race_entity',{entity:xrEnt});});
 
 /* ============ RACE EXPLORER ============ */
 let raceIdx=DATA.races.length-1, showAdv=false;
@@ -8870,6 +8955,7 @@ $('#shDl').addEventListener('click',()=>{const a=document.createElement('a');a.h
    A null percentage / missing forecast shows an en dash (the site uses no em
    dashes). */
 let xpsMode='points', cumMode='weighted', xpsEnt='drivers';
+let xrMode='points', xrEnt='drivers';   // race-by-race toggles, independent of the season table
 const xpsSort={key:'',dir:-1}, xrSort={key:'',dir:-1};   // '' = supplied order
 const DASH='\u2013';
 const codeToDrv={}; DATA.drivers.forEach(d=>{codeToDrv[d.code]=d;});
@@ -8921,14 +9007,13 @@ function xpsRow(z,cols,titleAttr){
   const tslug=(z.teamName||'').toLowerCase().replace(/ /g,'-');
   return `<div class="xrow" style="--tc:${z.color}"${titleAttr||''}>
       <div class="xdrv">
-        <img class="dhead" src="assets/drivers/${z.id}.png" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/drivers/_blank.png'"><span class="code">${z.code}</span>
-        <span class="dname"><span class="nm"><span class="fn">${first} </span>${z.surname}${NAT[z.id]?`<img class="dflag" src="https://flagcdn.com/${NAT[z.id]}.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="tm"><img class="tlogo" src="assets/teams/${tslug}.png" alt="" loading="lazy" onerror="this.remove()">${z.teamName||''}</span></span>
+        <img class="dhead" src="assets/helmets/${(z.code||'').toLowerCase()}.svg" alt="" loading="lazy" onerror="this.classList.add('noimg')"><span class="code">${z.code}</span>
+        <span class="dname"><span class="nm"><span class="fn">${first} </span>${z.surname}${NAT[z.id]?`<img class="dflag" src="https://flagcdn.com/${NAT[z.id]}.svg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="tm">${z.teamName||''}</span></span>
       </div>${cols}</div>`;
 }
 function teamRow(rec,cols,titleAttr){
   return `<div class="xrow" style="--tc:${rec.color}"${titleAttr||''}>
       <div class="xdrv">
-        <span class="tbadge"><img class="tlogo" src="assets/teams/${rec.slug}.png" alt="" loading="lazy" onerror="this.remove()"></span>
         <span class="dname"><span class="nm">${rec.team}</span></span>
       </div>${cols}</div>`;
 }
@@ -9047,12 +9132,13 @@ const xrSel=$('#xrSelect');
 XPSDATA.races.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`R${r.round} · ${r.grandPrix}`;xrSel.appendChild(o);});
 function renderXpsRace(){
   const el=$('#xrList'); if(!el)return;
-  const r=XPSDATA.races[xrIdx], pos=xpsMode!=='points', mr=modelRaceByRound[r.round]||{}, mf=modelFin[r.round]||{};
+  const r=XPSDATA.races[xrIdx], pos=xrMode!=='points', mr=modelRaceByRound[r.round]||{}, mf=modelFin[r.round]||{};
   xrSel.value=xrIdx;
   const dt=new Date(r.scheduledStartUtc).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   $('#xrRnd').textContent=`Round ${r.round} · ${dt}`;
   if(mr.cc){$('#xrFlag').src=`https://flagcdn.com/${mr.cc}.svg`; $('#xrFlag').alt=r.grandPrix;}
   $('#xrPrev').disabled=xrIdx===0; $('#xrNext').disabled=xrIdx===XPSDATA.races.length-1;
+  if(xrEnt==='constructors'){renderXrConstructors(r,pos);return;}
   const finOf=d=>d.actualPosition!=null?d.actualPosition:(mf[d.driverId]!=null?mf[d.driverId]:null);
   const val=(d,k)=>k==='driver'?xMeta(d.driverId).surname.toLowerCase()
     :k==='exp'?(pos?d.expectedPosition:d.expectedPoints)
@@ -9079,6 +9165,43 @@ function renderXpsRace(){
     }
     const title=` title="${r.grandPrix}: expected ${fc?('P'+(d.expectedPosition??'-')+', '+d.expectedPoints+' pts'):'no forecast'}, classified ${posTxt}${dnf&&d.actualStatus?` (${d.actualStatus})`:''}, ${d.actualPoints} pts"`;
     return xpsRow(z,c1+c2+over,title);
+  }).join('');
+}
+/* per-race constructor totals: sum each team's drivers, rank teams by race points */
+function raceTeams(r){
+  const m={};
+  r.drivers.forEach(d=>{const z=xMeta(d.driverId), t=z.teamName||d.team||DASH;
+    let rec=m[t]; if(!rec)rec=m[t]={team:t,color:z.color,slug:(t||'').toLowerCase().replace(/ /g,'-'),exp:0,act:0,hasExp:false};
+    if(d.expectedPoints!=null){rec.exp+=d.expectedPoints;rec.hasExp=true;}
+    rec.act+=(d.actualPoints||0);});
+  const arr=Object.values(m);
+  [...arr].sort((a,b)=>b.exp-a.exp).forEach((x,i)=>x.expPos=i+1);
+  [...arr].sort((a,b)=>b.act-a.act).forEach((x,i)=>x.actPos=i+1);
+  arr.forEach(x=>{x.ptsDiff=x.act-x.exp; x.posDiff=x.expPos-x.actPos;});
+  return arr;
+}
+function renderXrConstructors(r,pos){
+  const el=$('#xrList');
+  const val=(t,k)=>k==='driver'?t.team.toLowerCase()
+    :k==='exp'?(pos?t.expPos:t.exp)
+    :k==='act'?(pos?t.actPos:t.act)
+    :(pos?t.posDiff:t.ptsDiff);
+  let rows=raceTeams(r);
+  if(xrSort.key)sortX(rows,xrSort,val); else rows.sort((a,b)=>b.act-a.act);
+  markSort('#xrHead',xrSort);
+  el.innerHTML=rows.map(t=>{
+    let c1,c2,over;
+    if(pos){
+      c1=`<div class="r xcol xexp"><b>P${t.expPos}</b></div>`;
+      c2=`<div class="r xcol"><b>P${t.actPos}</b></div>`;
+      over=overCell(t.posDiff,t.posDiff!=null?placesSub(t.posDiff):'');
+    }else{
+      c1=`<div class="r xcol xexp"><b>${t.exp}</b></div>`;
+      c2=`<div class="r xcol"><b>${t.act}</b></div>`;
+      over=overCell(t.ptsDiff,'');
+    }
+    const title=` title="${r.grandPrix}: ${t.team} expected ${t.exp} pts (P${t.expPos}), actual ${t.act} pts (P${t.actPos})"`;
+    return teamRow(t,c1+c2+over,title);
   }).join('');
 }
 function setXrRace(i,fromUser){xrIdx=Math.max(0,Math.min(XPSDATA.races.length-1,i));renderXpsRace();if(fromUser)track('xps_race_select',{round:XPSDATA.races[xrIdx].round});}
@@ -9151,7 +9274,9 @@ function renderCreators(){
   });
   lazyCarousels();
 }
+let feedWired=false;
 async function lazyCarousels(){
+  if(feedWired)return; feedWired=true;
   await loadScriptOnce('platform.twitter.com/widgets.js');
   if(!(window.twttr&&twttr.widgets)){track('socials_embed_fail');return;}
   /* widgets.js auto-renders every .twitter-tweet in the DOM the moment it loads,
@@ -9191,7 +9316,11 @@ let socG='all';
 function applySocFilter(){
   $$('#creators [data-g]').forEach(n=>{n.style.display=(socG==='all'||n.dataset.g===socG)?'':'none';});
 }
-function initSocials(){ if(socInit)return; socInit=true; renderCreators(); applySocFilter(); }
+function maybeLoadFeed(){ const c=ckGet()||{}; const n=$('#feedConsent');
+  if(c.media){ if(n)n.hidden=true; lazyCarousels(); }
+  else { if(n)n.hidden=false; } }
+function initSocials(){ if(socInit)return; socInit=true; renderCreators(); applySocFilter(); maybeLoadFeed(); }
+const fe=$('#feedEnable'); if(fe)fe.addEventListener('click',()=>{const c=ckGet()||{};ckSet({media:true,analytics:c.analytics});track('consent_feed_enable');});
 document.addEventListener('click',e=>{const b=e.target.closest('#socFilter button');if(!b)return;
   socG=b.dataset.g; $$('#socFilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   moveSegThumb('#socFilter'); applySocFilter(); track('socials_filter',{group:socG});});
@@ -9205,7 +9334,7 @@ function showTab(name){
   for(const k in tabPanels){if(tabPanels[k])tabPanels[k].hidden=k!==name;}
   window.scrollTo({top:0,behavior:'auto'});
   if(name==='news')initSocials();
-  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#socFilter');});
+  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');});
   track('tab_view',{tab:name});
 }
 tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -9221,14 +9350,33 @@ $('#races').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&raceIdx>0)set
 /* ============ INIT ============ */
 function init(){
   applyView('noluck',false); renderBL(); renderRace(); renderXPS(); renderXpsRace();
-  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#socFilter');});
+  requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');});
   handleHash();
-  // Warm the X embed script while the page is idle, so opening the feed is instant.
-  const warm=()=>loadScriptOnce('platform.twitter.com/widgets.js');
-  'requestIdleCallback'in window?requestIdleCallback(warm,{timeout:3000}):setTimeout(warm,1200);
+  initCookieBanner();
+  ckApply();
+  // Warm the X embed script while the page is idle, but only if embedded media is allowed.
+  if((ckGet()||{}).media){
+    const warm=()=>loadScriptOnce('platform.twitter.com/widgets.js');
+    'requestIdleCallback'in window?requestIdleCallback(warm,{timeout:3000}):setTimeout(warm,1200);
+  }
+}
+/* ----- cookie banner wiring ----- */
+function initCookieBanner(){
+  const bar=$('#cookieBar'); if(!bar)return;
+  const opts=$('#ckOpts'), mBox=$('#ckMedia'), aBox=$('#ckAnalytics');
+  const bAccept=$('#ckAccept'), bReject=$('#ckReject'), bChoose=$('#ckChoose'), bSave=$('#ckSave');
+  function showChoices(on){opts.hidden=!on;bChoose.hidden=on;bSave.hidden=!on;}
+  function open(){const c=ckGet()||{};mBox.checked=!!c.media;aBox.checked=!!c.analytics;showChoices(false);bar.hidden=false;}
+  function close(){bar.hidden=true;}
+  bAccept.addEventListener('click',()=>{ckSet({media:true,analytics:true});close();track('consent_set',{choice:'accept_all'});});
+  bReject.addEventListener('click',()=>{ckSet({media:false,analytics:false});close();track('consent_set',{choice:'reject'});});
+  bChoose.addEventListener('click',()=>showChoices(true));
+  bSave.addEventListener('click',()=>{ckSet({media:mBox.checked,analytics:aBox.checked});close();track('consent_set',{choice:'custom'});});
+  const cs=$('#cookieSettings'); if(cs)cs.addEventListener('click',e=>{e.preventDefault();open();showChoices(true);});
+  if(!ckGet())open();   // first visit: no choice stored yet
 }
 window.addEventListener('hashchange',handleHash);
-window.addEventListener('resize',()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#cumSeg');moveSegThumb('#socFilter');});
+window.addEventListener('resize',()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#cumSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');});
 if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init);
 document.fonts&&document.fonts.ready.then(()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');});
 </script>
