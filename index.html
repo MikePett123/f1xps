@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://syndication.twitter.com">
 <link rel="dns-prefetch" href="https://pbs.twimg.com">
 <link rel="dns-prefetch" href="https://abs.twimg.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- Analytics (Google) loads only after the visitor consents; see loadAnalytics() -->
 <style>
 :root{
@@ -40,9 +40,23 @@
   --good:#176D4B; --bad:#A52A36; --accent:#FF263E; --accent-text:#BA1731;
   --focus:#2859BB;
   --pod1:rgba(255,38,62,.07); --pod:rgba(24,26,31,.028);
-  --r:12px; --maxw:1120px;
+  --r:12px; --maxw:1280px;
   --head:'Barlow Condensed',system-ui,sans-serif;
   --body:'Inter',system-ui,-apple-system,sans-serif;
+  /* ---- Type scale (design system pp.5-6): mobile <768px, desktop >=1024px, clamp between ---- */
+  --fs-h1:clamp(36px,calc(-24.00px + 7.8125vw),56px); --lh-h1:1.07;
+  --fs-h2:clamp(26px,calc(8.00px + 2.3438vw),32px); --lh-h2:1.19;
+  --fs-h3:clamp(20px,calc(8.00px + 1.5625vw),24px); --lh-h3:1.25;
+  --fs-card:clamp(18px,calc(12.00px + 0.7813vw),20px); --lh-card:1.3;
+  --fs-intro:clamp(16px,calc(10.00px + 0.7813vw),18px); --lh-intro:1.55;
+  --fs-body:clamp(14px,calc(8.00px + 0.7813vw),16px); --lh-body:1.56;
+  --fs-data:clamp(13px,calc(10.00px + 0.3906vw),14px);
+  --fs-ctrl:clamp(13px,calc(10.00px + 0.3906vw),14px);
+  --fs-eyebrow:clamp(11px,calc(8.00px + 0.3906vw),12px);
+  --fs-support:12px;
+  /* ---- Content measures (px caps; uncapped on mobile where viewport is narrower) ---- */
+  --w-h1:800px; --w-intro:720px; --w-body:760px;
+  --pad-x:clamp(20px,4vw,48px);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -54,8 +68,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     radial-gradient(1100px 520px at 80% -14%,rgba(255,38,62,.045),transparent 62%)}
 a{color:inherit}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:.2px;margin:0;line-height:1.02}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x)}
+h1,h2{font-family:var(--head);font-weight:800;letter-spacing:.2px;margin:0;line-height:1.05}
+h3{font-family:var(--head);font-weight:700;letter-spacing:.2px;margin:0;line-height:var(--lh-h3)}
+.eyebrow{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.14em;
+  font-size:var(--fs-eyebrow);line-height:1.3;color:var(--accent-text);margin:0 0 clamp(8px,1vw,12px)}
 .kicker{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.14em;
   font-size:12px;color:var(--mut);display:flex;align-items:center;gap:9px}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
@@ -92,21 +109,30 @@ footer .logoimg{height:22px}
 .comingsoon h2{font-size:clamp(28px,4.2vw,34px);font-weight:700;color:var(--txt);margin:10px 0 0}
 .comingsoon p{color:var(--mut);margin:10px auto 0;font-size:15px;max-width:44ch}
 
-/* ---- hero ---- */
-.hero{padding:clamp(28px,4.5vw,44px) 0 clamp(18px,2.6vw,26px)}
-.hero h1{font-size:clamp(36px,6vw,56px);font-weight:700;letter-spacing:-.5px;max-width:15ch;line-height:1.07}
+/* ---- hero (eyebrow -> H1 -> intro) ---- */
+.hero{padding:clamp(24px,4.5vw,48px) 0 clamp(32px,4vw,48px)}
+.hero h1{font-size:var(--fs-h1);font-weight:800;letter-spacing:-.5px;max-width:var(--w-h1);line-height:var(--lh-h1);text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--accent-text)}
-.hero p{color:var(--mut);max-width:60ch;margin:13px 0 0;font-size:clamp(15px,2.2vw,16px)}
+.hero p{color:var(--mut);max-width:var(--w-intro);margin:clamp(12px,1.4vw,16px) 0 0;font-size:var(--fs-intro);line-height:var(--lh-intro)}
 
 /* ---- section shell ---- */
-section{padding:30px 0;scroll-margin-top:108px}
-.shead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
-.shead h2{font-size:clamp(28px,4.2vw,34px);font-weight:700;letter-spacing:-.3px;margin-top:6px;line-height:1.1}
-.shead .sub{color:var(--mut);font-size:14px;max-width:52ch;margin-top:4px}
-/* On desktop, section headings span the full content width (across every tab;
-   the :only-child guard leaves two-part headers laid out as-is), while the
-   body/intro text keeps a wide but readable measure rather than running edge to edge. */
-@media(min-width:721px){.shead>div:only-child{flex:1 1 100%}.shead .sub{max-width:90ch}#tab-xps .hero h1{max-width:none}#tab-xps .hero p{max-width:76ch}}
+section{padding:clamp(32px,4vw,48px) 0;scroll-margin-top:108px}
+/* Hero already supplies the hero-to-first-section gap; don't double it. */
+.hero+section{padding-top:0}
+.shead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:clamp(16px,2vw,24px);flex-wrap:wrap}
+.shead h2{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.3px;margin-top:0;line-height:var(--lh-h2);text-wrap:balance}
+.shead .sub{color:var(--mut);font-size:var(--fs-body);line-height:var(--lh-body);max-width:var(--w-body);margin-top:8px}
+
+/* ---- inline "How it works" disclosure (methodology detail, kept accessible) ---- */
+.howto{margin-top:12px}
+.howto>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;width:fit-content;min-height:44px;
+  font-family:var(--head);font-weight:700;font-size:var(--fs-ctrl);letter-spacing:.02em;color:var(--accent-text)}
+.howto>summary::-webkit-details-marker{display:none}
+.howto .pm{font-size:18px;font-weight:400;line-height:1;transition:transform .2s}
+.howto[open]>summary .pm{transform:rotate(45deg)}
+.howto .mc{padding:2px 0 0;color:var(--mut);font-size:var(--fs-body);line-height:var(--lh-body);max-width:var(--w-body)}
+.howto .mc p{margin:0 0 10px}.howto .mc p:last-child{margin-bottom:0}.howto .mc b{color:var(--txt)}
+.howto .mc a{color:var(--accent-text)}
 
 /* ---- segmented toggle ---- */
 .seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;padding:4px;
@@ -491,12 +517,17 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <!-- ===== XPS TAB ===== -->
   <section class="tabpanel" id="tab-xps" role="tabpanel" aria-labelledby="tab-btn-xps">
     <section class="hero">
-      <h1>How did your driver perform against <em>expectation</em>?</h1>
-      <p>Discover how performative your driver was when we drill into the data across the season.</p>
+      <div class="eyebrow">F1XPS / Performance</div>
+      <h1>Who beat <em>expectations?</em></h1>
+      <p>Discover which drivers delivered more than expected, race by race, across the entire season.</p>
     </section>
     <div class="shead"><div>
-      <h2>Who beat their expected result?</h2>
-      <div class="sub">Every driver's and team's expected points by analysing pre-race expectation versus what they achieved in each race. The data is split into three areas - points (XPS), positions and cumulative (positions gained per race across the whole season). Cumulative has a weighted toggle, which factors in that cars at the front have less positions to gain, with cars at the back the reverse effect.</div>
+      <h2>Performance index</h2>
+      <div class="sub">Expected results versus actual results. Explore points, finishing positions and season-long performance.</div>
+      <details class="howto"><summary>How it works <span class="pm" aria-hidden="true">+</span></summary><div class="mc">
+        <p>Each driver's and team's result is measured as pre-race expectation versus what they actually achieved in each race. The data is split into three areas: <b>points (XPS)</b>, <b>positions</b> and <b>cumulative</b> (positions gained per race across the whole season).</p>
+        <p>Cumulative has a <b>weighted</b> toggle, which factors in that cars at the front have fewer positions to gain, while cars at the back see the reverse effect.</p>
+      </div></details>
     </div></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px">
     <div class="seg" id="xpsEntSeg" role="group" aria-label="Entity">
@@ -571,15 +602,20 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <!-- ===== BAD LUCK INDEX TAB ===== -->
   <div class="tabpanel" id="tab-badluck" role="tabpanel" aria-labelledby="tab-btn-badluck" hidden>
   <section class="hero" id="top" style="scroll-margin-top:0">
+    <div class="eyebrow">F1XPS / Luck</div>
     <h1>What if luck played <em>no part</em> in F1?</h1>
-    <p>Discover how the Drivers' Championship could have finished without mechanical failures, unfortunate collisions, costly pit stops and other moments of good and bad fortune.</p>
+    <p>Discover how the championship could have finished without moments of good and bad fortune.</p>
   </section>
 
   <!-- BAD LUCK INDEX -->
   <section id="badluck">
     <div class="shead"><div>
-      <h2>Bad Luck Index</h2>
-      <div class="sub">Luck, measured incident by incident. By default we show <b>severity</b>: how much misfortune each driver endured, counting every mechanical retirement and not-at-fault collision regardless of grid position. That's why Stroll, Bottas and Alonso rank among the unluckiest: their cars failed again and again, but mostly outside the points, so <b>points</b> barely registers it. Switch lenses to compare. Left of the line is bad luck, right is good.</div>
+      <h2>Bad luck index</h2>
+      <div class="sub">Who benefited from fortune and who suffered most? Explore the impact of luck, incident by incident.</div>
+      <details class="howto"><summary>How it works <span class="pm" aria-hidden="true">+</span></summary><div class="mc">
+        <p>By default we show <b>severity</b>: how much misfortune each driver endured, counting every mechanical retirement and not-at-fault collision regardless of grid position. That is why Stroll, Bottas and Alonso rank among the unluckiest: their cars failed again and again, but mostly outside the points, so <b>points</b> barely registers it. Switch lenses to compare. Left of the line is bad luck, right is good.</p>
+        <p>For the full method, including how each incident is scored, see <a href="#method">Methodology</a>.</p>
+      </div></details>
     </div></div>
     <div class="seg bl-lens" id="lensSeg" role="group" aria-label="Measure luck in">
       <span class="thumb"></span>
@@ -679,6 +715,11 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 
   <!-- ===== NEWS AND SOCIALS TAB ===== -->
   <section class="tabpanel" id="tab-news" role="tabpanel" aria-labelledby="tab-btn-news" hidden>
+    <section class="hero">
+      <div class="eyebrow">F1XPS / News</div>
+      <h1>News and <em>socials</em></h1>
+      <p>Watch the best F1 shows and follow the accounts worth your time, all in one place.</p>
+    </section>
     <div id="ytConsent" class="feednote" hidden>
       <span>Videos are off because embedded media isn't allowed. Enable it to watch them right here.</span>
       <button class="btn pri" id="ytEnable">Enable embedded media</button>
@@ -720,10 +761,12 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <!-- ===== METHODOLOGY TAB ===== -->
   <div class="tabpanel" id="tab-method" role="tabpanel" aria-labelledby="tab-btn-method" hidden>
   <!-- METHODOLOGY -->
+  <section class="hero">
+    <div class="eyebrow">F1XPS / Methodology</div>
+    <h1>Methodology and <em>data</em></h1>
+    <p>How every figure on this site is calculated, and where the numbers come from.</p>
+  </section>
   <section id="method" class="method">
-    <div class="shead"><div>
-      <h2>Methodology &amp; data</h2>
-    </div></div>
     <details>
       <summary>How "without luck" is calculated <span class="pm">+</span></summary>
       <div class="mc">
