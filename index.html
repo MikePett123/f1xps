@@ -213,9 +213,29 @@ section{padding:clamp(32px,4vw,48px) 0;scroll-margin-top:108px}
 .xdelta{font-family:var(--head);font-weight:800;font-size:19px}
 .xdelta.pos{color:var(--good)} .xdelta.neg{color:var(--bad)} .xdelta.zero{color:var(--mut)}
 .xpl{font-size:10.5px;color:var(--mut2);font-weight:600;white-space:nowrap}
+/* ---- score leaderboard (Performance Score / Luck Score) ---- */
+.scoreboard{margin-bottom:clamp(32px,4vw,48px)}
+.scorelist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.scorerow{display:grid;grid-template-columns:34px minmax(0,1fr) 140px 54px;align-items:center;gap:14px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.scorerow:last-child{border-bottom:0}
+.scorerow:hover{background:var(--hover)}
+.scorerow.top b.rk{color:var(--txt)}
+.scorerow .rk{font-family:var(--head);font-weight:700;font-size:14px;color:var(--mut);text-align:center}
+.scorerow .sd{display:flex;align-items:center;gap:10px;min-width:0}
+.scorerow .sd .dhead{width:26px;height:26px;flex:0 0 auto}
+.scorerow .sd .code{font-family:var(--head);font-weight:700;font-size:12px;color:var(--mut);width:34px;flex:0 0 auto}
+.scorerow .snm{display:flex;flex-direction:column;min-width:0;line-height:1.1}
+.scorerow .snm b{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorerow .stm{font-size:11px;color:var(--mut2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorebar{height:8px;border-radius:5px;background:var(--bg3);overflow:hidden}
+.scorebar i{display:block;height:100%;border-radius:5px;background:var(--tc,#888)}
+.scoreval{font-family:var(--head);font-weight:800;font-size:21px;text-align:right}
 .xcol b.xstat{font-size:13px;color:var(--mut);letter-spacing:.03em}
 .xsub.xstat{color:var(--bad);font-weight:700}
-@media(max-width:560px){.xpl{display:none}}
+@media(max-width:560px){.xpl{display:none}
+  .scorerow{grid-template-columns:26px minmax(0,1fr) 46px;gap:10px;padding:10px 13px}
+  .scorerow .scorebar{display:none}
+  .scoreval{font-size:18px}}
 .xsort{cursor:pointer;user-select:none}
 .xsort:hover{color:var(--txt)}
 .xsort.on{color:var(--txt)}
@@ -504,7 +524,7 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 <nav class="secnav" aria-label="Sections" role="tablist">
   <div class="inner">
     <button class="tab on" id="tab-btn-xps" role="tab" aria-controls="tab-xps" aria-selected="true" data-tab="xps">XPS</button>
-    <button class="tab" id="tab-btn-badluck" role="tab" aria-controls="tab-badluck" aria-selected="false" data-tab="badluck">Bad Luck Index</button>
+    <button class="tab" id="tab-btn-badluck" role="tab" aria-controls="tab-badluck" aria-selected="false" data-tab="badluck">Luck Index</button>
     <button class="tab" id="tab-btn-news" role="tab" aria-controls="tab-news" aria-selected="false" data-tab="news">News and Socials</button>
     <button class="tab" id="tab-btn-method" role="tab" aria-controls="tab-method" aria-selected="false" data-tab="method">Methodology</button>
   </div>
@@ -518,6 +538,13 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
     <section class="hero">
       <h1>Who beat <em>expectations?</em></h1>
       <p>Discover which drivers delivered more than expected, race by race, across the entire season.</p>
+    </section>
+    <section class="scoreboard">
+      <div class="shead"><div>
+        <h2>2026 Performance Score</h2>
+        <div class="sub">Every driver rated out of 100 on how far they beat or missed pre-race expectations across the season, adjusted for the room each had to move. 100 is the grid's biggest overachiever, 0 its biggest underachiever.</div>
+      </div></div>
+      <div class="scorelist" id="perfScore" role="table" aria-label="2026 Performance Score"></div>
     </section>
     <div class="shead"><div>
       <h2>Performance index</h2>
@@ -602,6 +629,14 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
   <section class="hero" id="top" style="scroll-margin-top:0">
     <h1>What if luck played <em>no part</em> in F1?</h1>
     <p>Discover how the championship could have finished without moments of good and bad fortune.</p>
+  </section>
+
+  <section class="scoreboard">
+    <div class="shead"><div>
+      <h2>2026 Luck Score</h2>
+      <div class="sub">Every driver rated out of 100 on the net championship points luck swung their way across the season. 100 is the grid's unluckiest driver, 0 its luckiest.</div>
+    </div></div>
+    <div class="scorelist" id="luckScore" role="table" aria-label="2026 Luck Score"></div>
   </section>
 
   <!-- BAD LUCK INDEX -->
@@ -8942,6 +8977,38 @@ $('#luckSeg').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#lensSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   luckLens=b.dataset.lens;$$('#lensSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   moveSegThumb('#lensSeg');renderBL();track('badluck_lens',{lens:luckLens});});
+
+/* ============ SCORE LEADERBOARDS (Performance Score / Luck Score) ============ */
+/* Each driver rated 0-100, spread linearly across the grid from the worst to the
+   best value, so 100 is the grid extreme and 0 the other. Performance uses the
+   weighted (room-adjusted) points over/under; Luck uses net points luck, flipped
+   so the unluckiest driver sits at 100. */
+function scoreRowHtml(z,i,score){
+  return `<div class="scorerow${i<3?' top':''}" role="row" style="--tc:${z.color}">
+    <b class="rk">${i+1}</b>
+    <div class="sd">
+      <img class="dhead" src="assets/helmets/${(z.code||'').toLowerCase()}.svg" alt="" loading="lazy" onerror="this.classList.add('noimg')">
+      <span class="code">${z.code}</span>
+      <span class="snm"><b>${z.surname}</b><span class="stm">${z.teamName||''}</span></span>
+    </div>
+    <div class="scorebar"><i style="width:${Math.max(3,score)}%"></i></div>
+    <b class="scoreval">${score}</b></div>`;
+}
+function spreadScores(arr,valfn){
+  const vs=arr.map(valfn), mn=Math.min(...vs), rg=(Math.max(...vs)-mn)||1;
+  return arr.map(r=>({r,score:Math.round(100*(valfn(r)-mn)/rg)}));
+}
+function renderScores(){
+  const pel=$('#perfScore');
+  if(pel){const psrc=(XPSDATA.seasonPoints||[]).filter(r=>r.actualPoints!=null);
+    const CEIL=Math.max(1,...psrc.map(r=>r.expectedPoints||0));
+    const perfW=r=>{const raw=r.actualPoints-r.expectedPoints,E=r.expectedPoints,room=raw>0?(CEIL-E):E;return room>0?raw/room:0;};
+    pel.innerHTML=spreadScores(psrc,perfW).sort((a,b)=>b.score-a.score)
+      .map((x,i)=>scoreRowHtml(xMeta(x.r.driverId),i,x.score)).join('');}
+  const lel=$('#luckScore');
+  if(lel)lel.innerHTML=spreadScores(DATA.drivers,d=>-d.lens.points.net).sort((a,b)=>b.score-a.score)
+      .map((x,i)=>scoreRowHtml(x.r,i,x.score)).join('');
+}
 $('#xpsSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   xpsMode=b.dataset.xps;$$('#xpsSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   xpsSort.key='';xrSort.key='';
@@ -9530,7 +9597,7 @@ $('#races').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&raceIdx>0)set
 
 /* ============ INIT ============ */
 function init(){
-  applyView('noluck',false); renderBL(); renderRace(); renderXPS(); renderXpsRace();
+  applyView('noluck',false); renderBL(); renderRace(); renderXPS(); renderXpsRace(); renderScores();
   requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');});
   handleHash();
   initCookieBanner();
