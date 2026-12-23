@@ -394,6 +394,8 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 .yt-thumb{position:relative;flex:0 0 auto;width:124px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000}
 .yt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .yt-ititle{font-size:12.5px;line-height:1.35;font-weight:600;color:var(--txt);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.yt-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.yt-src{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
 @media(max-width:720px){.yt-grid{grid-template-columns:1fr}.yt-list{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}.yt-item{flex:0 0 220px}.yt-thumb{width:96px}}
 
 /* ---- cookie consent ---- */
@@ -682,8 +684,8 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
       <button class="btn pri" id="ytEnable">Enable embedded media</button>
     </div>
     <div class="shead"><div>
-      <h2>Watch: Sky Sports F1</h2>
-      <div class="sub">The latest from Sky Sports F1, playing right here. Pick any video to watch it without leaving the page.</div>
+      <h2>Watch: F1 shows</h2>
+      <div class="sub">Reviews and reaction from Sky Sports F1, The Race, P1 with Matt &amp; Tommy and Throttle Talk, all playing right here. Pick any video to watch it without leaving the page.</div>
     </div></div>
     <div class="yt-grid" id="skyGrid" hidden>
       <div class="yt-main" id="skyMain"></div>
@@ -9386,12 +9388,17 @@ function renderYouTube(){ if(ytRendered)return; ytRendered=true;
   $('#ytGrid').addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a)track('yt_open',{i:+a.dataset.i});});
   syncYtHeight(); }
 const SKY=[
-  {id:'_Gx4AnltE20',title:"Sky Sports F1's big review of 2026 | F1 Show Season Review"},
-  {id:'FBSgFrj46Mo',title:"Chaos in Abu Dhabi: thrills, spills and $10M | The F1 Show"},
-  {id:'GSuGyNFb4Qg',title:"Antonelli and Mercedes collect their title trophies at the FIA Gala"},
-  {id:'mK3hLWH_fxM',title:"Has Hamilton made Ferrari his over Leclerc in 2026?"},
-  {id:'GjzC2eXmq7A',title:"Why did Fred Vasseur resign from Ferrari?"},
-  {id:'WDeJE5ar75E',title:"10 years since Nico Rosberg won his first and only title"}
+  {id:'_Gx4AnltE20',ch:'Sky Sports F1',title:"Sky Sports F1's big review of 2026"},
+  {id:'pkXG4Og52oI',ch:'The Race',title:"Every 2026 F1 driver ranked worst to best"},
+  {id:'VcmwMvYpcmQ',ch:'P1 with Matt & Tommy',title:"Our F1 driver ratings for the entire 2026 season"},
+  {id:'Ry2DezPP0os',ch:'Throttle Talk',title:"Every F1 driver's worst crash in 2026"},
+  {id:'FBSgFrj46Mo',ch:'Sky Sports F1',title:"Chaos in Abu Dhabi: thrills, spills and $10M"},
+  {id:'ux3LIM5l8wU',ch:'The Race',title:"What went wrong for Oscar Piastri"},
+  {id:'NrL7sFdxnWE',ch:'P1 with Matt & Tommy',title:"Our reaction to Fred Vasseur leaving Ferrari"},
+  {id:'St9actyVFek',ch:'Throttle Talk',title:"The worst F1 driver of every season (2015-2026)"},
+  {id:'GSuGyNFb4Qg',ch:'Sky Sports F1',title:"Antonelli and Mercedes collect their title trophies at the FIA Gala"},
+  {id:'0XSoSORqDXI',ch:'The Race',title:"What we learned about Ferrari's F1 team boss search"},
+  {id:'qG7KGyT-x8o',ch:'P1 with Matt & Tommy',title:"Ranking every 2027 F1 circuit with Carlos Sainz"}
 ];
 let skyRendered=false;
 function skyEmbed(id,auto){return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1'+(auto?'&autoplay=1':'');}
@@ -9401,7 +9408,7 @@ function renderSky(){ if(skyRendered)return; skyRendered=true;
   const f=SKY[0];
   $('#skyMain').innerHTML=`<iframe class="sky-if" src="${skyEmbed(f.id,false)}" title="${ytEsc(f.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   $('#skyList').innerHTML=SKY.map((v,i)=>
-    `<button type="button" class="yt-item" data-sky="${v.id}" data-i="${i}"><span class="yt-thumb"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy"><span class="yt-play sm" aria-hidden="true"></span></span><span class="yt-ititle">${ytEsc(v.title)}</span></button>`).join('');
+    `<button type="button" class="yt-item" data-sky="${v.id}" data-i="${i}"><span class="yt-thumb"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy"><span class="yt-play sm" aria-hidden="true"></span></span><span class="yt-txt"><span class="yt-src">${ytEsc(v.ch)}</span><span class="yt-ititle">${ytEsc(v.title)}</span></span></button>`).join('');
   $('#skyList').addEventListener('click',e=>{const b=e.target.closest('[data-sky]');if(!b)return;skyPlay(b.dataset.sky);track('sky_play',{i:+b.dataset.i});});
   syncYtHeight(); }
 function maybeLoadFeed(){ const c=ckGet()||{}; const n=$('#feedConsent'), yn=$('#ytConsent'), yg=$('#ytGrid'), sg=$('#skyGrid');
