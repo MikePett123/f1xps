@@ -378,6 +378,7 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 .yt-grid{display:grid;grid-template-columns:1fr 340px;gap:16px;margin:4px 0 40px}
 .yt-grid[hidden]{display:none}
 .yt-main{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000;border:1px solid var(--line2)}
+.sky-if{position:absolute;inset:0;width:100%;height:100%;border:0}
 .yt-feat{position:absolute;inset:0;display:block;text-decoration:none}
 .yt-feat img{width:100%;height:100%;object-fit:cover;display:block}
 .yt-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-weight:700;font-size:clamp(15px,2vw,18px);line-height:1.25}
@@ -676,14 +677,22 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 
   <!-- ===== NEWS AND SOCIALS TAB ===== -->
   <section class="tabpanel" id="tab-news" role="tabpanel" aria-labelledby="tab-btn-news" hidden>
+    <div id="ytConsent" class="feednote" hidden>
+      <span>Videos are off because embedded media isn't allowed. Enable it to watch them right here.</span>
+      <button class="btn pri" id="ytEnable">Enable embedded media</button>
+    </div>
     <div class="shead"><div>
+      <h2>Watch: Sky Sports F1</h2>
+      <div class="sub">The latest from Sky Sports F1, playing right here. Pick any video to watch it without leaving the page.</div>
+    </div></div>
+    <div class="yt-grid" id="skyGrid" hidden>
+      <div class="yt-main" id="skyMain"></div>
+      <div class="yt-list" id="skyList"></div>
+    </div>
+    <div class="shead" style="margin-top:48px"><div>
       <h2>Latest from Formula 1</h2>
       <div class="sub">The official Formula 1 YouTube channel's newest videos. Pick any to watch it on YouTube.</div>
     </div></div>
-    <div id="ytConsent" class="feednote" hidden>
-      <span>These videos are off because embedded media isn't allowed. Enable it to see Formula 1's latest uploads.</span>
-      <button class="btn pri" id="ytEnable">Enable embedded media</button>
-    </div>
     <div class="yt-grid" id="ytGrid" hidden>
       <div class="yt-main" id="ytMain"></div>
       <div class="yt-list" id="ytList"></div>
@@ -9365,9 +9374,10 @@ const YT=[
 let ytRendered=false;
 function ytEsc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function ytWatch(id){return 'https://www.youtube.com/watch?v='+encodeURIComponent(id);}
-function syncYtHeight(){ const m=$('#ytMain'), l=$('#ytList'); if(!m||!l)return;
+function syncPair(mSel,lSel){ const m=$(mSel), l=$(lSel); if(!m||!l)return;
   if(window.innerWidth<=720||m.offsetParent===null){ l.style.maxHeight=''; return; }
   l.style.maxHeight=m.offsetHeight+'px'; }
+function syncYtHeight(){ syncPair('#ytMain','#ytList'); syncPair('#skyMain','#skyList'); }
 function renderYouTube(){ if(ytRendered)return; ytRendered=true;
   const f=YT[0];
   $('#ytMain').innerHTML=`<a class="yt-feat" href="${ytWatch(f.id)}" target="_blank" rel="noopener" data-i="0"><img src="https://i.ytimg.com/vi/${f.id}/maxresdefault.jpg" alt="" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${f.id}/hqdefault.jpg'"><span class="yt-play" aria-hidden="true"></span><span class="yt-cap">${ytEsc(f.title)}</span></a>`;
@@ -9375,9 +9385,28 @@ function renderYouTube(){ if(ytRendered)return; ytRendered=true;
     `<a class="yt-item" href="${ytWatch(v.id)}" target="_blank" rel="noopener" data-i="${i+1}"><span class="yt-thumb"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy"><span class="yt-play sm" aria-hidden="true"></span></span><span class="yt-ititle">${ytEsc(v.title)}</span></a>`).join('');
   $('#ytGrid').addEventListener('click',e=>{const a=e.target.closest('[data-i]');if(a)track('yt_open',{i:+a.dataset.i});});
   syncYtHeight(); }
-function maybeLoadFeed(){ const c=ckGet()||{}; const n=$('#feedConsent'), yn=$('#ytConsent'), yg=$('#ytGrid');
-  if(c.media){ if(n)n.hidden=true; if(yn)yn.hidden=true; if(yg)yg.hidden=false; renderYouTube(); requestAnimationFrame(syncYtHeight); lazyCarousels(); }
-  else { if(n)n.hidden=false; if(yn)yn.hidden=false; if(yg)yg.hidden=true; } }
+const SKY=[
+  {id:'_Gx4AnltE20',title:"Sky Sports F1's big review of 2026 | F1 Show Season Review"},
+  {id:'FBSgFrj46Mo',title:"Chaos in Abu Dhabi: thrills, spills and $10M | The F1 Show"},
+  {id:'GSuGyNFb4Qg',title:"Antonelli and Mercedes collect their title trophies at the FIA Gala"},
+  {id:'mK3hLWH_fxM',title:"Has Hamilton made Ferrari his over Leclerc in 2026?"},
+  {id:'GjzC2eXmq7A',title:"Why did Fred Vasseur resign from Ferrari?"},
+  {id:'WDeJE5ar75E',title:"10 years since Nico Rosberg won his first and only title"}
+];
+let skyRendered=false;
+function skyEmbed(id,auto){return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1'+(auto?'&autoplay=1':'');}
+function skyPlay(id){ const m=$('#skyMain'); if(!m)return;
+  m.innerHTML=`<iframe class="sky-if" src="${skyEmbed(id,true)}" title="Sky Sports F1 video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; }
+function renderSky(){ if(skyRendered)return; skyRendered=true;
+  const f=SKY[0];
+  $('#skyMain').innerHTML=`<iframe class="sky-if" src="${skyEmbed(f.id,false)}" title="${ytEsc(f.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  $('#skyList').innerHTML=SKY.map((v,i)=>
+    `<button type="button" class="yt-item" data-sky="${v.id}" data-i="${i}"><span class="yt-thumb"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy"><span class="yt-play sm" aria-hidden="true"></span></span><span class="yt-ititle">${ytEsc(v.title)}</span></button>`).join('');
+  $('#skyList').addEventListener('click',e=>{const b=e.target.closest('[data-sky]');if(!b)return;skyPlay(b.dataset.sky);track('sky_play',{i:+b.dataset.i});});
+  syncYtHeight(); }
+function maybeLoadFeed(){ const c=ckGet()||{}; const n=$('#feedConsent'), yn=$('#ytConsent'), yg=$('#ytGrid'), sg=$('#skyGrid');
+  if(c.media){ if(n)n.hidden=true; if(yn)yn.hidden=true; if(yg)yg.hidden=false; if(sg)sg.hidden=false; renderSky(); renderYouTube(); requestAnimationFrame(syncYtHeight); lazyCarousels(); }
+  else { if(n)n.hidden=false; if(yn)yn.hidden=false; if(yg)yg.hidden=true; if(sg)sg.hidden=true; } }
 function initSocials(){ if(socInit)return; socInit=true; renderCreators(); applySocFilter(); maybeLoadFeed(); }
 const fe=$('#feedEnable'); if(fe)fe.addEventListener('click',()=>{const c=ckGet()||{};ckSet({media:true,analytics:c.analytics});track('consent_feed_enable');});
 const yfe=$('#ytEnable'); if(yfe)yfe.addEventListener('click',()=>{const c=ckGet()||{};ckSet({media:true,analytics:c.analytics});track('consent_yt_enable');});
