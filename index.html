@@ -400,6 +400,11 @@ section{padding:clamp(32px,4vw,48px) 0;scroll-margin-top:108px}
 .method .mc{padding:0 18px 18px;color:var(--mut);font-size:14px}
 .method .mc p{margin:0 0 10px} .method .mc b{color:var(--txt)}
 .method .mc ul{margin:6px 0 10px;padding-left:18px} .method .mc li{margin:4px 0}
+.method .faq-h{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.3px;line-height:var(--lh-h2);margin:clamp(40px,5vw,60px) 0 6px}
+.method .faq-intro{color:var(--mut);font-size:var(--fs-body);line-height:var(--lh-body);max-width:var(--w-body);margin:0 0 clamp(16px,2vw,24px)}
+.method .fgroup{font-size:var(--fs-eyebrow);letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--mut2);margin:26px 0 10px;padding-left:2px}
+.method .faq-intro+.fgroup{margin-top:4px}
+.method .faq-foot{color:var(--mut2);font-size:13px;margin:18px 0 0}
 
 /* ---- footer ---- */
 footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 48px;color:var(--mut);font-size:13px}
@@ -816,6 +821,92 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
         <p>The <b>Without luck</b> columns are an estimate, a model of a neutral season, not a claim about what would definitely have happened. Actual points, positions and grids are historical fact and are never altered. Championship totals include both Grand Prix and sprint points from the six 2026 sprint weekends, so they match the official final standings; the luck model scores Grand Prix incidents only, so sprint points raise a driver's actual and estimated totals equally and leave the Difference unchanged.</p>
       </div>
     </details>
+
+    <h2 class="faq-h">Frequently asked questions</h2>
+    <p class="faq-intro">The idea is simple: strip the luck out of every 2026 race and see where each driver would have finished without it. Here is how that is done, where the data comes from, and what is a hard number versus a best estimate.</p>
+
+    <p class="fgroup">The basics</p>
+    <details>
+      <summary>What am I actually looking at? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>The main table shows three things for each driver: the points they really scored, a "without luck" estimate of what they would have scored on merit, and the gap between the two. A big positive gap means a driver got hammered by things outside their control; a big negative gap means they got away with one.</p>
+      </div>
+    </details>
+    <details>
+      <summary>What counts as luck? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>Things that happen <em>to</em> a driver rather than <em>because of</em> them: mechanical failures, getting taken out in a collision they didn't cause, time lost to a slow pit stop, and being on the wrong side of a safety car.</p>
+        <p>Driver mistakes, spins, lock-ups and self-inflicted damage are not luck. If it was in the driver's hands, it stays on their record.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Does good luck count, or just the bad? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>Both, and they balance. When one driver's misfortune hands places to the cars behind, those cars take a matching knock in the "without luck" view. You can't lose a position to bad luck without someone else gaining it, so the books always add up.</p>
+      </div>
+    </details>
+    <details>
+      <summary>What does the "Weighted" toggle do? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>Positions aren't worth the same everywhere. Losing a place at the front is far harder to claw back than losing one in the midfield scrap. The weighted view scores each result as a share of the room a driver had to move, so a front-runner and a backmarker are judged on the same scale.</p>
+      </div>
+    </details>
+    <details>
+      <summary>What is "Severity"? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>A running tally of how much misfortune a driver had to absorb: every mechanical DNF and every not-at-fault collision, wherever they started on the grid. It is the one measure that only looks at the bad stuff. Good luck doesn't bring it down.</p>
+      </div>
+    </details>
+
+    <p class="fgroup">Where the data comes from</p>
+    <details>
+      <summary>How much of this is hard data? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>Almost all of it. Finishing positions, grids and points come straight from the official race classifications. Retirements, mechanical or collision, come from the classified incident record. Pit stop losses are read off the stop-time deltas, and safety car effects from how positions shift inside each safety car window. None of that is a judgement call.</p>
+      </div>
+    </details>
+    <details>
+      <summary>How do you handle team strategy? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>This is the one part that isn't measured. A questionable undercut or a call to stay out can cost a driver places, but there is no clean number for it.</p>
+        <p>So strategy calls are drawn from post-race analysis by people who cover the sport closely: F1.com, Sky, The Race, Autosport, PlanetF1 and Motorsport. If it is in the strategy column, it came from there, not from a model.</p>
+      </div>
+    </details>
+
+    <p class="fgroup">The race explorer</p>
+    <details>
+      <summary>What is the Market column? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>Most of the site compares drivers to their grid slot. The <b>Market</b> column in the race explorer compares them to the pre-race betting market instead. It takes Betfair Exchange odds from before each race and runs the season 60,000 times, so the "expected" finish reflects what the market actually priced in, not just where the car qualified.</p>
+      </div>
+    </details>
+
+    <p class="fgroup">The small print</p>
+    <details>
+      <summary>How accurate are the "without luck" numbers? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>They are estimates, and they are meant to be read that way. Nobody can replay a race with the bad luck taken out. The model gives a reasoned answer to a what-if, built on real data, but it is still a model. Treat it as a strong argument, not a result.</p>
+      </div>
+    </details>
+    <details>
+      <summary>How are championship ties broken? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>By actual finishing order, same as the real thing. If the "without luck" table leaves two drivers level on estimated points, the one who finished higher in reality comes out ahead.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Do sprint races count? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>Sprint points are in the season totals, but they don't feed into the Difference column, so the gap between actual and "without luck" is driven by the main races.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Is this an official F1 site? <span class="pm">+</span></summary>
+      <div class="mc">
+        <p>No. It is an independent data project with no connection to F1, the FIA or any team, and nothing here is betting advice. Driver images and team logos are used to keep the tables readable, nothing more.</p>
+      </div>
+    </details>
+    <p class="faq-foot">Spotted something that looks off? The index is a work in progress and corrections are welcome.</p>
   </section>
   </div><!-- /tab-method -->
 </div>
