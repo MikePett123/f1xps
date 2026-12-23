@@ -213,7 +213,7 @@ section{padding:30px 0;scroll-margin-top:108px}
 .cnav button:hover{background:var(--hover)}
 .cnav button:disabled{opacity:.3;cursor:default}
 .cnav svg{width:15px;height:15px}
-.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.carousel{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 .carousel::-webkit-scrollbar{height:8px}
 .carousel::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
 .carousel::-webkit-scrollbar-track{background:transparent}
@@ -9082,6 +9082,7 @@ wireSort('#xrHead',xrSort,renderXpsRace);
    real public post pulled from that account's timeline; nothing is fabricated.
    Add a creator or swap ids freely; embeds load lazily as each row scrolls in. */
 const CREATORS=[
+  {g:'Media', name:'Formula 1', handle:'F1', color:'#E10600', posts:['2129656872642986281','2129619194715230409','2129542553888321670','2129240124563321223','2129207662932115679']},
   {g:'Media', name:'Sky Sports F1', handle:'SkySportsF1', color:'#14A7F0', posts:['2134940057068777681','2134350270570065940','2134181939414487466','2133644713777381664','2132888723016888471']},
   {g:'Media', name:'Autosport', handle:'autosport', color:'#E4002B', posts:['2135048277724897421','2135004303509340556','2134975142346596846','2134939221890883846','2123400452565791081']},
   {g:'Media', name:'The Race', handle:'wearetherace', color:'#FF5A1F', posts:['2135309515104948668','2135291862051356764','2135059152053649740','2135032930456186975','2131379357306491162']},
@@ -9119,7 +9120,7 @@ function renderCreators(){
   const el=$('#creators'); if(!el)return;
   el.innerHTML=CREATORS.map((cr,ci)=>{
     const head=(ci===0||CREATORS[ci-1].g!==cr.g)?`<div class="cgroup" data-g="${cr.g}">${cr.g}</div>`:'';
-    const items=cr.posts.map(id=>`<div class="citem"><div class="load">Loading…</div><blockquote class="twitter-tweet" data-dnt="true" data-conversation="none"><a href="https://x.com/${cr.handle}/status/${id}"></a></blockquote></div>`).join('');
+    const items=cr.posts.map(id=>`<div class="citem" data-h="${cr.handle}" data-id="${id}"><div class="load">Loading…</div></div>`).join('');
     return head+`<div class="creator" data-g="${cr.g}" style="--tc:${cr.color}">
       <div class="chead">
         <span class="cbadge">${X_SVG}</span>
@@ -9142,19 +9143,37 @@ function renderCreators(){
 async function lazyCarousels(){
   await loadScriptOnce('platform.twitter.com/widgets.js');
   if(!(window.twttr&&twttr.widgets)){track('socials_embed_fail');return;}
-  /* Load one card at a time, only as it nears the viewport (vertically between
-     rows, horizontally within a carousel). This renders just the first few
-     visible cards up front instead of every post in every on-screen carousel,
-     so the feed paints fast; the rest fill in as the user scrolls. */
-  const io=new IntersectionObserver((ents,obs)=>{ents.forEach(e=>{
-    if(!e.isIntersecting)return;
-    const it=e.target; obs.unobserve(it);
-    if(it.dataset.loaded==='1')return; it.dataset.loaded='1';
-    twttr.widgets.load(it).then(()=>{
+  /* widgets.js auto-renders every .twitter-tweet in the DOM the moment it loads,
+     so the cards ship WITHOUT a blockquote (just handle+id on the .citem). We
+     inject the blockquote and call widgets.load only when a card nears the
+     viewport, and never run more than MAX embeds at once. That keeps the first
+     few cards off a saturated network, so they paint in well under a second,
+     and the rest stream in, a handful at a time, as the user scrolls. */
+  const MAX=4; let active=0; const queue=[];
+  function renderCard(it){
+    const bq=document.createElement('blockquote');
+    bq.className='twitter-tweet'; bq.setAttribute('data-dnt','true'); bq.setAttribute('data-conversation','none');
+    bq.innerHTML=`<a href="https://x.com/${it.dataset.h}/status/${it.dataset.id}"></a>`;
+    it.appendChild(bq);
+    return twttr.widgets.load(it).then(()=>{
       it.querySelectorAll('.load').forEach(l=>l.remove());
       it.closest('.creator')?._upd?.();
     });
-  });},{rootMargin:'500px 250px'});
+  }
+  function pump(){
+    while(active<MAX && queue.length){
+      const it=queue.shift();
+      if(it.dataset.loaded==='1')continue;
+      it.dataset.loaded='1'; active++;
+      renderCard(it).catch(()=>{}).finally(()=>{active--;pump();});
+    }
+  }
+  const io=new IntersectionObserver((ents,obs)=>{ents.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const it=e.target; obs.unobserve(it);
+    if(it.dataset.loaded==='1'||it.dataset.queued==='1')return;
+    it.dataset.queued='1'; queue.push(it); pump();
+  });},{rootMargin:'400px 150px'});
   $$('#creators .citem').forEach(it=>io.observe(it));
 }
 let socG='all';
@@ -9193,6 +9212,9 @@ function init(){
   applyView('noluck',false); renderBL(); renderRace(); renderXPS(); renderXpsRace();
   requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#socFilter');});
   handleHash();
+  // Warm the X embed script while the page is idle, so opening the feed is instant.
+  const warm=()=>loadScriptOnce('platform.twitter.com/widgets.js');
+  'requestIdleCallback'in window?requestIdleCallback(warm,{timeout:3000}):setTimeout(warm,1200);
 }
 window.addEventListener('hashchange',handleHash);
 window.addEventListener('resize',()=>{moveSegThumb('#viewSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#cumSeg');moveSegThumb('#socFilter');});
