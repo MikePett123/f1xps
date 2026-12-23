@@ -104,7 +104,7 @@ section{padding:30px 0;scroll-margin-top:108px}
 .shead h2{font-size:clamp(28px,4.2vw,34px);font-weight:700;letter-spacing:-.3px;margin-top:6px;line-height:1.1}
 .shead .sub{color:var(--mut);font-size:14px;max-width:52ch;margin-top:4px}
 /* XPS tab intros use the full content width on desktop instead of a half-page column */
-@media(min-width:721px){#tab-xps .shead>div{flex:1 1 100%}#tab-xps .shead .sub{max-width:none}}
+@media(min-width:721px){#tab-xps .shead>div{flex:1 1 100%}#tab-xps .shead .sub{max-width:none}#tab-xps .hero h1{max-width:none}#tab-xps .hero p{max-width:none}}
 
 /* ---- segmented toggle ---- */
 .seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;padding:4px;
@@ -8862,7 +8862,15 @@ $('#xrSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   xrSort.key='';moveSegThumb('#xrSeg');renderXpsRace();track('xps_race_metric',{metric:xrMode});});
 $('#xrEntSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   xrEnt=b.dataset.xrent;$$('#xrEntSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  xrSort.key='';moveSegThumb('#xrEntSeg');renderXpsRace();track('xps_race_entity',{entity:xrEnt});});
+  applyXrEnt();
+  xrSort.key='';moveSegThumb('#xrEntSeg');moveSegThumb('#xrSeg');renderXpsRace();track('xps_race_entity',{entity:xrEnt});});
+/* Positions make no sense for a single-race constructor total, so the metric
+   toggle (Points/Positions) is hidden for constructors and the view is Points. */
+function applyXrEnt(){
+  const seg=$('#xrSeg');
+  if(xrEnt==='constructors'){ xrMode='points'; $$('#xrSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.xr==='points')); seg.hidden=true; }
+  else { seg.hidden=false; }
+}
 
 /* ============ RACE EXPLORER ============ */
 let raceIdx=DATA.races.length-1, showAdv=false;
