@@ -113,6 +113,24 @@ footer .logoimg{height:22px}
 .hero h1{font-size:var(--fs-h1);font-weight:800;letter-spacing:-.5px;max-width:var(--w-h1);line-height:var(--lh-h1);text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--accent-text)}
 .hero p{color:var(--mut);max-width:var(--w-intro);margin:clamp(12px,1.4vw,16px) 0 0;font-size:var(--fs-intro);line-height:var(--lh-intro)}
+/* ===== banner carousel ===== */
+.bcar{position:relative;margin:clamp(14px,2vw,22px) 0 clamp(26px,3.6vw,40px);border-radius:16px;overflow:hidden;background:#0b1020;box-shadow:0 1px 2px rgba(10,16,32,.08),0 12px 34px rgba(10,16,32,.12)}
+.bcar-vp{overflow:hidden}
+.bcar-track{display:flex;margin:0;padding:0;list-style:none;transition:transform .6s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.bcar-slide{flex:0 0 100%;min-width:0}
+.bcar-slide img{display:block;width:100%;height:auto;aspect-ratio:1280/416;object-fit:cover}
+.bcar-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(12,18,34,.5);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .2s,background .2s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.bcar:hover .bcar-nav,.bcar:focus-within .bcar-nav{opacity:1}
+.bcar-nav:hover{background:rgba(12,18,34,.82)}
+.bcar-nav:focus-visible{opacity:1;outline:2px solid #fff;outline-offset:2px}
+.bcar-prev{left:12px}
+.bcar-next{right:12px}
+.bcar-dots{position:absolute;left:0;right:0;bottom:11px;display:flex;justify-content:center;gap:7px;z-index:2}
+.bcar-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer;transition:background .25s,width .25s}
+.bcar-dots button:hover{background:rgba(255,255,255,.75)}
+.bcar-dots button[aria-selected="true"]{background:#fff;width:22px;border-radius:5px}
+@media(max-width:560px){.bcar{border-radius:12px;margin:8px 0 18px}.bcar-nav{display:none}.bcar-dots{bottom:8px;gap:6px}}
+@media(prefers-reduced-motion:reduce){.bcar-track{transition:none}}
 
 /* ---- section shell ---- */
 section{padding:clamp(32px,4vw,48px) 0;scroll-margin-top:108px}
@@ -542,6 +560,19 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 
   <!-- ===== XPS TAB ===== -->
   <section class="tabpanel" id="tab-xps" role="tabpanel" aria-labelledby="tab-btn-xps">
+    <div class="bcar" data-carousel data-interval="5500" role="group" aria-roledescription="carousel" aria-label="2026 performance highlights">
+      <div class="bcar-vp"><ul class="bcar-track">
+        <li class="bcar-slide"><img src="assets/banners/xps/01-performance-score-lawson.webp" width="1280" height="416" decoding="async" fetchpriority="high" alt="2026 Performance Score – Liam Lawson, 100 out of 100, the highest-rated driver."></li>
+        <li class="bcar-slide"><img src="assets/banners/xps/02-performance-score-antonelli.webp" width="1280" height="416" loading="lazy" decoding="async" alt="2026 Performance Score – Kimi Antonelli scored 93 out of 100."></li>
+        <li class="bcar-slide"><img src="assets/banners/xps/03-performance-score-hadjar.webp" width="1280" height="416" loading="lazy" decoding="async" alt="2026 Performance Score – Isack Hadjar, fourth in the season rankings with 85 out of 100."></li>
+        <li class="bcar-slide"><img src="assets/banners/xps/04-performance-index-russell.webp" width="1280" height="416" loading="lazy" decoding="async" alt="Performance Index – George Russell scored 260 points versus 382 expected, a shortfall of 122."></li>
+        <li class="bcar-slide"><img src="assets/banners/xps/05-performance-index-colapinto.webp" width="1280" height="416" loading="lazy" decoding="async" alt="Performance Index – Franco Colapinto scored 34 points versus 7 expected, a gain of 27."></li>
+        <li class="bcar-slide"><img src="assets/banners/xps/06-performance-index-bearman.webp" width="1280" height="416" loading="lazy" decoding="async" alt="Performance Index – Oliver Bearman scored 20 points versus 3 expected, a gain of 17."></li>
+      </ul></div>
+      <button type="button" class="bcar-nav bcar-prev" aria-label="Previous banner">&#8249;</button>
+      <button type="button" class="bcar-nav bcar-next" aria-label="Next banner">&#8250;</button>
+      <div class="bcar-dots" role="tablist" aria-label="Choose banner"></div>
+    </div>
     <section class="hero">
       <h1>Who beat <em>expectations?</em></h1>
       <p>Discover which drivers delivered more than expected, race by race, across the entire season.</p>
@@ -633,6 +664,19 @@ footer .fcopy a{color:var(--mut);text-decoration:underline}
 
   <!-- ===== BAD LUCK INDEX TAB ===== -->
   <div class="tabpanel" id="tab-badluck" role="tabpanel" aria-labelledby="tab-btn-badluck" hidden>
+  <div class="bcar" data-carousel data-interval="5500" role="group" aria-roledescription="carousel" aria-label="2026 luck highlights">
+    <div class="bcar-vp"><ul class="bcar-track">
+      <li class="bcar-slide"><img src="assets/banners/luck/01-bad-luck-score-russell.webp" width="1280" height="416" loading="lazy" decoding="async" alt="2026 Bad Luck Score – George Russell, 100 out of 100, the unluckiest driver by points impact."></li>
+      <li class="bcar-slide"><img src="assets/banners/luck/02-bad-luck-score-piastri.webp" width="1280" height="416" loading="lazy" decoding="async" alt="2026 Bad Luck Score – Oscar Piastri had the second-highest score at 90 out of 100."></li>
+      <li class="bcar-slide"><img src="assets/banners/luck/03-bad-luck-score-leclerc.webp" width="1280" height="416" loading="lazy" decoding="async" alt="2026 Bad Luck Score – Charles Leclerc had the third-highest score at 72 out of 100."></li>
+      <li class="bcar-slide"><img src="assets/banners/luck/04-luck-index-stroll.webp" width="1280" height="416" loading="lazy" decoding="async" alt="Luck Index – Lance Stroll recorded a luck severity score of minus 143."></li>
+      <li class="bcar-slide"><img src="assets/banners/luck/05-luck-index-hirakawa.webp" width="1280" height="416" loading="lazy" decoding="async" alt="Luck Index – Ryō Hirakawa ranked luckiest by severity at plus 3."></li>
+      <li class="bcar-slide"><img src="assets/banners/luck/06-luck-index-lawson.webp" width="1280" height="416" loading="lazy" decoding="async" alt="Luck Index – Liam Lawson gained 51 points from luck, the most on the grid."></li>
+    </ul></div>
+    <button type="button" class="bcar-nav bcar-prev" aria-label="Previous banner">&#8249;</button>
+    <button type="button" class="bcar-nav bcar-next" aria-label="Next banner">&#8250;</button>
+    <div class="bcar-dots" role="tablist" aria-label="Choose banner"></div>
+  </div>
   <section class="hero" id="top" style="scroll-margin-top:0">
     <h1>What if luck played <em>no part</em> in F1?</h1>
     <p>Discover how the championship could have finished without moments of good and bad fortune.</p>
@@ -9087,6 +9131,55 @@ function spreadScores(arr,valfn){
   const vs=arr.map(valfn), mn=Math.min(...vs), rg=(Math.max(...vs)-mn)||1;
   return arr.map(r=>({r,score:Math.round(100*(valfn(r)-mn)/rg)}));
 }
+function initCarousels(){
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.querySelectorAll('[data-carousel]').forEach(function(car){
+    const track=car.querySelector('.bcar-track');
+    const slides=Array.prototype.slice.call(car.querySelectorAll('.bcar-slide'));
+    const n=slides.length; if(!track||!n) return;
+    const dotsWrap=car.querySelector('.bcar-dots');
+    const interval=parseInt(car.getAttribute('data-interval'),10)||5500;
+    const panel=car.closest('.tabpanel');
+    let idx=0, timer=null;
+    const dots=slides.map(function(s,i){
+      if(!dotsWrap) return null;
+      const b=document.createElement('button');
+      b.type='button'; b.setAttribute('role','tab');
+      b.setAttribute('aria-label','Banner '+(i+1)+' of '+n);
+      b.addEventListener('click',function(){go(i);restart();});
+      dotsWrap.appendChild(b); return b;
+    });
+    function render(){
+      track.style.transform='translateX('+(-idx*100)+'%)';
+      dots.forEach(function(d,i){ if(d) d.setAttribute('aria-selected',i===idx?'true':'false'); });
+      slides.forEach(function(s,i){ s.setAttribute('aria-hidden',i===idx?'false':'true'); });
+    }
+    function go(i){ idx=(i%n+n)%n; render(); }
+    function next(){ go(idx+1); }
+    function prev(){ go(idx-1); }
+    function tick(){
+      if(document.hidden) return;
+      if(panel&&panel.hasAttribute('hidden')) return;
+      next();
+    }
+    function start(){ if(timer||n<2||reduce) return; timer=setInterval(tick,interval); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+    function restart(){ stop(); start(); }
+    const nx=car.querySelector('.bcar-next'); if(nx) nx.addEventListener('click',function(){next();restart();});
+    const pv=car.querySelector('.bcar-prev'); if(pv) pv.addEventListener('click',function(){prev();restart();});
+    car.addEventListener('mouseenter',stop);
+    car.addEventListener('mouseleave',start);
+    car.addEventListener('focusin',stop);
+    car.addEventListener('focusout',start);
+    let x0=null;
+    car.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; stop(); },{passive:true});
+    car.addEventListener('touchend',function(e){
+      if(x0!=null){ const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40){ dx<0?next():prev(); } }
+      x0=null; start();
+    },{passive:true});
+    render(); start();
+  });
+}
 function renderScores(){
   const pel=$('#perfScore');
   if(pel){const psrc=(XPSDATA.seasonPoints||[]).filter(r=>r.actualPoints!=null);
@@ -9689,7 +9782,7 @@ $('#races').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&raceIdx>0)set
 
 /* ============ INIT ============ */
 function init(){
-  applyView('noluck',false); renderBL(); renderRace(); renderXPS(); renderXpsRace(); renderScores();
+  applyView('noluck',false); renderBL(); renderRace(); renderXPS(); renderXpsRace(); renderScores(); initCarousels();
   requestAnimationFrame(()=>{moveSegThumb('#viewSeg');moveSegThumb('#entSeg');moveSegThumb('#luckSeg');moveSegThumb('#lensSeg');moveSegThumb('#xpsSeg');moveSegThumb('#xpsEntSeg');moveSegThumb('#xrSeg');moveSegThumb('#xrEntSeg');moveSegThumb('#socFilter');});
   handleHash();
   initCookieBanner();
